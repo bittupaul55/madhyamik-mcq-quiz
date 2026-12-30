@@ -854,6 +854,7 @@
       const mappedOpts = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correctIndex }));
       return { ...q, shuffledOptions: shuffleArray(mappedOpts) };
     });
+   .filter(q => q.shuffledOptions.length >= 2);
 
     userAnswers = new Array(quizQuestions.length).fill(null);
     currentIndex = 0;
