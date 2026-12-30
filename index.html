@@ -1,26 +1,5 @@
 <!DOCTYPE html>
 <html lang="bn">
-<style>
-  /* পুরো পেজটিকে ল্যাপটপের একদম মাঝখানে রাখার জন্য */
-  body {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    min-height: 100vh !important;
-    margin: 0 !important;
-    width: 100% !important;
-  }
-
-  /* মূল কুইজ কন্টেইনার যেন মাঝখানে থাকে ও ল্যাপটপে সুন্দর দেখায় */
-  body > div, main, .container, #app {
-    margin-left: auto !important;
-    margin-right: auto !important;
-    max-width: 750px !important; /* ল্যাপটপে খুব চওড়া বা খুব সরু না দেখাতে */
-    width: 95% !important;
-    box-sizing: border-box !important;
-  }
-</style>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -41,6 +20,7 @@
     .app-container {
       width: 100%;
       max-width: 680px;
+      margin: 0 auto;
       background: #f8fafc;
       border-radius: 22px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
@@ -115,8 +95,8 @@
       transition: all 0.22s ease;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     }
-    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14); }
-    .btn:active { transform: translateY(0); }
+    .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14); }
+    .btn:active:not(:disabled) { transform: translateY(0); }
     .btn-primary { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #fff; }
     .btn-summative { background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); color: #fff; }
     .btn-online { background: linear-gradient(135deg, #ec4899 0%, #be185d 100%); color: #fff; }
@@ -126,7 +106,14 @@
       border: 2px solid #0d9488;
       box-shadow: 0 2px 6px rgba(13, 148, 136, 0.08);
     }
-    .btn-outline:hover { background: #f0fdfa; }
+    .btn-outline:hover:not(:disabled) { background: #f0fdfa; }
+    .btn-locked {
+      background: #e2e8f0 !important;
+      color: #64748b !important;
+      border: 2px solid #cbd5e1 !important;
+      cursor: not-allowed !important;
+      box-shadow: none !important;
+    }
     .btn-back {
       background: #e2e8f0;
       color: #1e293b;
@@ -282,7 +269,7 @@
   </div>
 
   <div class="content">
-    <!-- ধাপ ১: সরাসরি বিষয় নির্বাচন -->
+    <!-- ধাপ ১: বিষয় নির্বাচন -->
     <div id="step-subject">
       <p class="step-title">তোমার বিষয় (Subject) বেছে নাও</p>
       <div id="subject-list"></div>
@@ -293,19 +280,21 @@
       <button class="btn-back" onclick="showStep('step-subject')">&larr; বিষয় পরিবর্তন</button>
       <p class="step-title" id="topic-title">অধ্যায় বা সামেটিভ পরীক্ষা বেছে নাও</p>
 
-      <!-- উপরের দিকে: অধ্যায় অনুযায়ী -->
-      <p style="font-size:14px; font-weight:700; color:#0f766e; margin:10px 0 6px;">অধ্যায় অনুযায়ী অনুশীলন (১০টি প্রশ্ন | ১০ মিনিট):</p>
+      <!-- অধ্যায় অনুযায়ী -->
+      <p style="font-size:14px; font-weight:700; color:#0f766e; margin:10px 0 6px;">
+        অধ্যায় অনুযায়ী অনুশীলন (Easy → Moderate → Hard):
+      </p>
       <div id="chapter-list" style="margin-bottom:20px;"></div>
 
-      <!-- নিচের দিকে: সামেটিভ পরীক্ষা -->
+      <!-- সামেটিভ পরীক্ষা -->
       <div style="border-top:2px solid #e2e8f0; padding-top:16px;">
-        <p style="font-size:14px; font-weight:700; color:#4f46e5; margin:0 0 8px;">সামেটিভ মক টেস্ট (Easy → Moderate → Hard):</p>
-        <button class="btn btn-summative" onclick="openDifficultyPanel('1st', '১ম সামেটিভ')">১ম সামেটিভ মক টেস্ট</button>
-        <button class="btn btn-summative" onclick="openDifficultyPanel('2nd', '২য় সামেটিভ')">২য় সামেটিভ মক টেস্ট</button>
-        <button class="btn btn-outline" onclick="openDifficultyPanel('3rd', '৩য় সামেটিভ / ফাইনাল')">৩য় সামেটিভ / ফাইনাল মক টেস্ট</button>
+        <p style="font-size:14px; font-weight:700; color:#4f46e5; margin:0 0 8px;">
+          সামেটিভ ও টেস্ট পরীক্ষা (Easy → Moderate → Hard):
+        </p>
+        <div id="summative-list"></div>
       </div>
 
-      <!-- লেভেল সিলেকশন প্যানেল -->
+      <!-- লেভেল সিলেকশন প্যানেল (অধ্যায় ও সামেটিভ উভয়ের জন্য) -->
       <div id="difficulty-panel" class="hidden" style="margin-top:16px; background:#f1f5f9; padding:16px; border-radius:14px; border:1px solid #cbd5e1;">
         <p id="diff-panel-title" style="font-weight:700; font-size:15px; color:#0f172a; margin:0 0 6px; text-align:center;"></p>
         <p style="font-size:12.5px; color:#475569; text-align:center; margin:0 0 12px;">
@@ -348,7 +337,7 @@
       <p id="result-msg" style="font-weight:600; margin-bottom:15px;"></p>
 
       <button class="btn btn-primary" onclick="restartSameQuiz()">নতুন প্রশ্ন দিয়ে আবার দাও</button>
-      <button class="btn btn-outline" onclick="showStep('step-topic')">অন্য অধ্যায় / সামেটিভ বেছে নাও</button>
+      <button class="btn btn-outline" onclick="openTopicScreenAgain()">অন্য অধ্যায় / সামেটিভ বেছে নাও</button>
 
       <h4 style="text-align:left; margin:20px 0 10px; color:#0f766e; border-bottom:2px solid #e2e8f0; padding-bottom:5px;">উত্তরপত্র ও মূল্যায়ন:</h4>
       <div id="review-container"></div>
@@ -361,11 +350,11 @@
 </div>
 
 <script>
-  // Google Sheet Apps Script /exec লিংক (Maker-Checker দিয়ে শিট তৈরি হলে এখানে বসাবেন)
   const ONLINE_API_URL = 'https://script.google.com/macros/s/AKfycbyE12EpuTJgbC3w56-LKO1hDI_tUyHYVekC7GItr1iLXMmmiaTXQYOrBAm4FJOPgGtxUw/exec';
+  const PROGRESS_KEY = 'madhyamik_mcq_progress_v2';
 
-  // ==================== প্রশ্নব্যাংক (Class 10) ====================
-  const allQuestions = [
+  // অফলাইন ডেমো প্রশ্নব্যাংক (অনলাইনে শিট থেকে লোড না হলে এগুলো কাজ করবে)
+  const localQuestions = [
     { className: 'Class 10', subject: 'জীবন বিজ্ঞান', summative: '1st', difficulty: 'easy', chapter: 'জীবজগতে নিয়ন্ত্রণ ও সমন্বয়', question: 'উদ্ভিদের কাণ্ডের আলোর দিকে বৃদ্ধি পাওয়াকে কী বলে?', options: ['হাইড্রোট্রপিক চলন', 'ফটোট্রপিক চলন', 'জিওট্রপিক চলন', 'সিসমোন্যাস্টিক চলন'], correctIndex: 1, explanation: 'আলোর উৎসের দিকে উদ্ভিদের অঙ্গের চলনকে পজিটিভ ফটোট্রপিক চলন বলে।' },
     { className: 'Class 10', subject: 'জীবন বিজ্ঞান', summative: '1st', difficulty: 'easy', chapter: 'জীবজগতে নিয়ন্ত্রণ ও সমন্বয়', question: 'অক্সিন হরমোনের রাসায়নিক নাম কী?', options: ['ইন্ডোল অ্যাসিটিক অ্যাসিড', 'জিব্বেরেলিক অ্যাসিড', 'অ্যাবসাইসিক অ্যাসিড', 'সাইটোকাইনিন'], correctIndex: 0, explanation: 'অক্সিনের রাসায়নিক নাম IAA (Indole Acetic Acid)।' },
     { className: 'Class 10', subject: 'জীবন বিজ্ঞান', summative: '1st', difficulty: 'moderate', chapter: 'জীবজগতে নিয়ন্ত্রণ ও সমন্বয়', question: 'কোন হরমোনটিকে "আতঙ্ক বা জরুরি অবস্থার হরমোন" বলে?', options: ['ইনসুলিন', 'থাইরক্সিন', 'অ্যাড্রিনালিন', 'ইস্ট্রোজেন'], correctIndex: 2, explanation: 'ভয়, রাগ বা উত্তেজনার সময় অ্যাড্রিনালিন হরমোন ক্ষরিত হয়।' },
@@ -378,7 +367,8 @@
     { className: 'Class 10', subject: 'ইংরেজি', summative: '1st', difficulty: 'easy', chapter: "Father's Help", question: 'Who wrote the story "Father\'s Help"?', options: ['Rabindranath Tagore', 'R. K. Narayan', 'Ruskin Bond', 'Premchand'], correctIndex: 1, explanation: 'R. K. Narayan wrote "Father\'s Help" from Malgudi Days.' }
   ];
 
-  // সাবজেক্ট আইকন ও রঙের থিম
+  let allQuestions = [...localQuestions];
+
   const subjectThemes = {
     'জীবন বিজ্ঞান': { icon: '🌿', bg: 'linear-gradient(135deg, #10b981 0%, #059669 100%)', desc: 'Biology & Environment' },
     'ভৌত বিজ্ঞান': { icon: '⚛️', bg: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)', desc: 'Physics & Chemistry' },
@@ -390,16 +380,79 @@
   };
 
   let selectedSubject = '';
-  let selectedSummative = '';
-  let selectedDifficulty = '';
+  let currentChapterList = [];
   let lastQuizType = '';
   let lastQuizValue = '';
+  let selectedDifficulty = '';
   let quizQuestions = [];
   let userAnswers = [];
   let currentIndex = 0;
   let timerInterval = null;
   let remainingSeconds = 0;
 
+  // ==================== প্রোগ্রেস সেভ ও লক/আনলক লজিক ====================
+  function getProgress() {
+    try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}'); }
+    catch { return {}; }
+  }
+
+  function saveQuizScore(subject, type, name, level, percentage) {
+    if (!subject || !type || !name || !level) return;
+    const progress = getProgress();
+    const key = `${subject}|${type}|${name}|${level}`;
+    const prev = progress[key] || 0;
+    if (percentage > prev) {
+      progress[key] = percentage;
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+    }
+  }
+
+  function isLevelUnlocked(subject, type, name, level, chapterList = []) {
+    const progress = getProgress();
+    const baseKey = `${subject}|${type}|${name}`;
+
+    if (type === 'chapter') {
+      const chIndex = chapterList.indexOf(name);
+      if (level === 'easy') {
+        if (chIndex <= 0) return true;
+        const prevChap = chapterList[chIndex - 1];
+        const prevEasy = progress[`${subject}|chapter|${prevChap}|easy`] || 0;
+        const prevMod = progress[`${subject}|chapter|${prevChap}|moderate`] || 0;
+        return prevEasy >= 70 && prevMod >= 70;
+      }
+      if (level === 'moderate') return (progress[`${baseKey}|easy`] || 0) >= 70;
+      if (level === 'hard') return (progress[`${baseKey}|moderate`] || 0) >= 70;
+    }
+
+    if (type === 'summative') {
+      if (level === 'easy') {
+        if (name === '1st') return true;
+        if (name === '2nd') return (progress[`${subject}|summative|1st|easy`] || 0) >= 70;
+        if (name === '3rd') return (progress[`${subject}|summative|2nd|easy`] || 0) >= 70;
+      }
+      if (level === 'moderate') return (progress[`${baseKey}|easy`] || 0) >= 70;
+      if (level === 'hard') return (progress[`${baseKey}|moderate`] || 0) >= 70;
+    }
+
+    return false;
+  }
+
+  function getQuestionsForSelection(poolSource, subject, type, name, level) {
+    return poolSource.filter(q => {
+      if (q.subject !== subject) return false;
+      const qDiff = (q.difficulty || 'easy').toLowerCase();
+      if (level && qDiff !== level) return false;
+
+      if (type === 'chapter') return q.chapter === name;
+      if (type === 'summative') {
+        if (name === '3rd') return true; // টেস্ট পরীক্ষা = পুরো সাবজেক্টের সব প্রশ্ন
+        return q.summative === name;
+      }
+      return false;
+    });
+  }
+
+  // ==================== নেটওয়ার্ক স্ট্যাটাস ও অনলাইন প্রশ্ন লোড ====================
   function updateNetworkStatus() {
     const el = document.getElementById('net-status');
     if (navigator.onLine) {
@@ -413,6 +466,20 @@
   window.addEventListener('online', updateNetworkStatus);
   window.addEventListener('offline', updateNetworkStatus);
   updateNetworkStatus();
+
+  async function autoFetchOnlineQuestions() {
+    if (!navigator.onLine || ONLINE_API_URL.includes('এখানে_আপনার')) return;
+    try {
+      const res = await fetch(ONLINE_API_URL);
+      const data = await res.json();
+      if (Array.isArray(data) && data.length > 0) {
+        allQuestions = [...data, ...localQuestions];
+        renderSubjects();
+      }
+    } catch (e) {
+      console.log('অনলাইন প্রশ্ন লোড করা যায়নি, অফলাইন ডেটা চালু আছে।');
+    }
+  }
 
   function showStep(stepId) {
     ['step-subject', 'step-topic', 'quiz-screen', 'result-screen'].forEach(id => {
@@ -430,7 +497,7 @@
     return arr;
   }
 
-  // অ্যাপ খুললেই সরাসরি সাবজেক্ট বাটনগুলো দেখাবে
+  // ==================== সাবজেক্ট ও অধ্যায় রেন্ডার ====================
   function renderSubjects() {
     const subjects = [...new Set(allQuestions.map(q => q.subject))];
     const container = document.getElementById('subject-list');
@@ -459,99 +526,128 @@
       container.appendChild(btn);
     });
   }
-  renderSubjects();
 
   function selectSubject(sub) {
     selectedSubject = sub;
-    document.getElementById('topic-title').innerText = `${sub}`;
+    document.getElementById('topic-title').innerText = sub;
     document.getElementById('difficulty-panel').classList.add('hidden');
-    const chapters = [...new Set(allQuestions
+
+    currentChapterList = [...new Set(allQuestions
       .filter(q => q.subject === sub)
       .map(q => q.chapter))];
-    const container = document.getElementById('chapter-list');
-    container.innerHTML = '';
-    chapters.forEach(ch => {
+
+    // ১. অধ্যায় বাটন রেন্ডার (Easy + Moderate ক্লিয়ার না হলে পরের অধ্যায় লক)
+    const chContainer = document.getElementById('chapter-list');
+    chContainer.innerHTML = '';
+    currentChapterList.forEach((ch, idx) => {
+      const unlocked = isLevelUnlocked(sub, 'chapter', ch, 'easy', currentChapterList);
       const btn = document.createElement('button');
-      btn.className = 'btn btn-outline';
-      btn.innerText = `${ch} (১০টি প্রশ্ন | ১০ মিনিট)`;
-      btn.onclick = () => startQuiz('chapter', ch);
-      container.appendChild(btn);
+      btn.className = unlocked ? 'btn btn-outline' : 'btn btn-locked';
+      btn.style.display = 'flex';
+      btn.style.justifyContent = 'space-between';
+      btn.style.alignItems = 'center';
+      btn.innerHTML = `
+        <span style="text-align:left;">${idx + 1}. ${ch}</span>
+        <span>${unlocked ? '▶' : '🔒'}</span>
+      `;
+      btn.onclick = unlocked
+        ? () => openDifficultyPanel('chapter', ch, `${idx + 1}. ${ch}`)
+        : () => alert('এই অধ্যায়টি লক আছে! আগের অধ্যায়ের Easy এবং Moderate দুটিতেই কমপক্ষে ৭০% নম্বর পেলে এটি আনলক হবে।');
+      chContainer.appendChild(btn);
     });
+
+    // ২. সামেটিভ বাটন রেন্ডার (1st -> 2nd -> 3rd টেস্ট)
+    const sumContainer = document.getElementById('summative-list');
+    sumContainer.innerHTML = '';
+    const sumItems = [
+      { id: '1st', title: '১ম সামেটিভ মক টেস্ট', reqText: '' },
+      { id: '2nd', title: '২য় সামেটিভ মক টেস্ট', reqText: '১ম সামেটিভের Easy-তে ৭০%+ পেলে আনলক হবে' },
+      { id: '3rd', title: '৩য় সামেটিভ / টেস্ট পরীক্ষা (সম্পূর্ণ সিলেবাস)', reqText: '২য় সামেটিভের Easy-তে ৭০%+ পেলে আনলক হবে' }
+    ];
+
+    sumItems.forEach(s => {
+      const unlocked = isLevelUnlocked(sub, 'summative', s.id, 'easy', currentChapterList);
+      const btn = document.createElement('button');
+      btn.className = unlocked
+        ? (s.id === '3rd' ? 'btn btn-outline' : 'btn btn-summative')
+        : 'btn btn-locked';
+      btn.style.display = 'flex';
+      btn.style.justifyContent = 'space-between';
+      btn.style.alignItems = 'center';
+      btn.innerHTML = `
+        <span style="text-align:left;">${s.title}</span>
+        <span>${unlocked ? '▶' : '🔒'}</span>
+      `;
+      btn.onclick = unlocked
+        ? () => openDifficultyPanel('summative', s.id, s.title)
+        : () => alert(`এই পরীক্ষাটি লক আছে! ${s.reqText}।`);
+      sumContainer.appendChild(btn);
+    });
+
     showStep('step-topic');
   }
 
-  // localStorage-এ লক/আনলক ম্যানেজমেন্ট
-  function getUnlockKey(sub, sum) { return `madhyamik_unlocked_${sub}_${sum}`; }
-  function getUnlockedLevel(sub, sum) { return Number(localStorage.getItem(getUnlockKey(sub, sum)) || 1); }
-  function unlockNextLevel(sub, sum, currentDiff) {
-    let lvl = getUnlockedLevel(sub, sum);
-    if (currentDiff === 'easy' && lvl < 2) localStorage.setItem(getUnlockKey(sub, sum), 2);
-    else if (currentDiff === 'moderate' && lvl < 3) localStorage.setItem(getUnlockKey(sub, sum), 3);
+  function openTopicScreenAgain() {
+    selectSubject(selectedSubject);
   }
 
-  function openDifficultyPanel(sumValue, sumTitle) {
-    selectedSummative = sumValue;
+  function openDifficultyPanel(type, name, displayTitle) {
     const panel = document.getElementById('difficulty-panel');
-    document.getElementById('diff-panel-title').innerText = `${sumTitle} — লেভেল বেছে নাও`;
+    document.getElementById('diff-panel-title').innerText = `${displayTitle} — লেভেল বেছে নাও`;
     const btnContainer = document.getElementById('difficulty-buttons');
     btnContainer.innerHTML = '';
 
-    const unlocked = getUnlockedLevel(selectedSubject, sumValue);
+    const progress = getProgress();
     const levels = [
-      { id: 'easy', label: '🟢 সহজ (Easy)', desc: '১০টি প্রশ্ন | ১০ মিনিট', req: 1, bg: 'linear-gradient(135deg, #10b981, #059669)' },
-      { id: 'moderate', label: '🟡 মাঝারি (Moderate)', desc: '১০টি প্রশ্ন | ১০ মিনিট', req: 2, bg: 'linear-gradient(135deg, #f59e0b, #d97706)' },
-      { id: 'hard', label: '🔴 কঠিন (Hard)', desc: '১০টি প্রশ্ন | ১০ মিনিট', req: 3, bg: 'linear-gradient(135deg, #f43f5e, #e11d48)' }
+      { id: 'easy', label: '🟢 সহজ (Easy)', desc: '১০টি প্রশ্ন | ১০ মিনিট', bg: 'linear-gradient(135deg, #10b981, #059669)' },
+      { id: 'moderate', label: '🟡 মাঝারি (Moderate)', desc: '১০টি প্রশ্ন | ১০ মিনিট', bg: 'linear-gradient(135deg, #f59e0b, #d97706)' },
+      { id: 'hard', label: '🔴 কঠিন (Hard)', desc: '১০টি প্রশ্ন | ১০ মিনিট', bg: 'linear-gradient(135deg, #f43f5e, #e11d48)' }
     ];
 
     levels.forEach(lvl => {
-      const isUnlocked = unlocked >= lvl.req;
+      const unlocked = isLevelUnlocked(selectedSubject, type, name, lvl.id, currentChapterList);
+      const bestScore = progress[`${selectedSubject}|${type}|${name}|${lvl.id}`];
+      const scoreBadge = bestScore !== undefined ? ` (সর্বোচ্চ: ${bestScore.toFixed(0)}%)` : '';
+
       const btn = document.createElement('button');
       btn.className = 'btn';
       btn.style.display = 'flex';
       btn.style.justifyContent = 'space-between';
       btn.style.alignItems = 'center';
-      btn.style.color = isUnlocked ? '#fff' : '#64748b';
-      btn.style.background = isUnlocked ? lvl.bg : '#e2e8f0';
-      btn.style.cursor = isUnlocked ? 'pointer' : 'not-allowed';
+      btn.style.color = unlocked ? '#fff' : '#64748b';
+      btn.style.background = unlocked ? lvl.bg : '#e2e8f0';
+      btn.style.cursor = unlocked ? 'pointer' : 'not-allowed';
       btn.innerHTML = `
         <div style="text-align:left;">
-          <div style="font-size:15.5px; font-weight:700;">${lvl.label}</div>
-          <div style="font-size:12px; opacity:${isUnlocked ? '0.9' : '0.8'};">${isUnlocked ? lvl.desc : 'আগের লেভেলে ৭০% পেয়ে আনলক করো'}</div>
+          <div style="font-size:15.5px; font-weight:700;">${lvl.label}${scoreBadge}</div>
+          <div style="font-size:12px; opacity:${unlocked ? '0.9' : '0.8'};">
+            ${unlocked ? lvl.desc : 'আগের লেভেলে ৭০% পেয়ে আনলক করো'}
+          </div>
         </div>
-        <div style="font-size:20px;">${isUnlocked ? '▶' : '🔒'}</div>
+        <div style="font-size:20px;">${unlocked ? (bestScore >= 70 ? '✅' : '▶') : '🔒'}</div>
       `;
-      btn.onclick = isUnlocked
-        ? () => startQuiz('summative', sumValue, lvl.id)
+      btn.onclick = unlocked
+        ? () => startQuiz(type, name, lvl.id)
         : () => alert('এই লেভেলটি লক করা আছে! আগের লেভেলে নেগেটিভ মার্কিংসহ কমপক্ষে ৭০% নম্বর পেলে এটি আনলক হবে।');
       btnContainer.appendChild(btn);
     });
+
     panel.classList.remove('hidden');
     panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
+  // ==================== কুইজ শুরু ও পরিচালনা ====================
   function startQuiz(type, value, difficulty = '', customPool = null) {
     lastQuizType = type;
     lastQuizValue = value;
     selectedDifficulty = difficulty;
 
-    let pool = customPool ? customPool : allQuestions.filter(q => q.subject === selectedSubject);
-    if (!customPool) {
-      if (type === 'chapter') {
-        pool = pool.filter(q => q.chapter === value);
-      } else if (type === 'summative') {
-        if (value !== 'all') {
-          const sumFiltered = pool.filter(q => q.summative === value);
-          if (sumFiltered.length > 0) pool = sumFiltered;
-        }
-        if (difficulty) {
-          const diffFiltered = pool.filter(q => (q.difficulty || 'easy') === difficulty);
-          if (diffFiltered.length > 0) pool = diffFiltered;
-        }
-      }
-    }
+    let pool = customPool
+      ? customPool
+      : getQuestionsForSelection(allQuestions, selectedSubject, type, value, difficulty);
 
     if (pool.length === 0) {
-      alert('এই বিভাগে এখনও কোনো প্রশ্ন যোগ করা হয়নি।');
+      alert('এই লেভেলের প্রশ্ন এখনো তৈরি হচ্ছে বা Google Sheet-এ যুক্ত হয়নি।');
       return;
     }
 
@@ -628,10 +724,12 @@
     const isPassed = percentage >= 70;
 
     let unlockedMsg = '';
-    if (isPassed && lastQuizType === 'summative' && selectedDifficulty) {
-      unlockNextLevel(selectedSubject, selectedSummative, selectedDifficulty);
-      if (selectedDifficulty === 'easy') unlockedMsg = ' 🔓 Moderate লেভেল আনলক হয়েছে!';
-      else if (selectedDifficulty === 'moderate') unlockedMsg = ' 🔓 Hard লেভেল আনলক হয়েছে!';
+    if ((lastQuizType === 'chapter' || lastQuizType === 'summative') && selectedDifficulty) {
+      saveQuizScore(selectedSubject, lastQuizType, lastQuizValue, selectedDifficulty, percentage);
+      if (isPassed) {
+        if (selectedDifficulty === 'easy') unlockedMsg = ' 🔓 পরবর্তী লেভেল আনলক হয়েছে!';
+        else if (selectedDifficulty === 'moderate') unlockedMsg = ' 🔓 Hard লেভেল ও পরের ধাপ আনলক হয়েছে!';
+      }
     }
 
     const reviewContainer = document.getElementById('review-container');
@@ -703,10 +801,6 @@
       alert('অনলাইন প্রশ্নব্যাংক ও মাধ্যমিক PYQ দেখার জন্য ইন্টারনেট অন করো!');
       return;
     }
-    if (ONLINE_API_URL.includes('এখানে_আপনার')) {
-      alert('এখনও Google Sheet API লিংকটি বসানো হয়নি। Maker-Checker AI দিয়ে শিট তৈরি করে লিংকটি বসালেই এটি চালু হয়ে যাবে!');
-      return;
-    }
     try {
       const res = await fetch(ONLINE_API_URL);
       const onlineData = await res.json();
@@ -724,81 +818,9 @@
   function restartSameQuiz() {
     startQuiz(lastQuizType, lastQuizValue, selectedDifficulty);
   }
-// ==================== ১. আপডেটেড আনলক লজিক (অধ্যায় + সামেটিভ) ====================
-function isLevelUnlocked(subject, type, name, level, chapterList = []) {
-  const progress = getProgress();
-  const baseKey = `${subject}|${type}|${name}`;
 
-  // ---------- (ক) অধ্যায়ভিত্তিক নিয়ম ----------
-  if (type === 'chapter') {
-    const chIndex = chapterList.indexOf(name);
-
-    if (level === 'easy') {
-      // ১ম অধ্যায়ের Easy সবসময় খোলা
-      if (chIndex <= 0) return true;
-
-      // ২য় বা পরের অধ্যায়ের Easy খুলতে হলে আগের অধ্যায়ের Easy ও Moderate দুটিতেই >= 70% পেতে হবে
-      const prevChap = chapterList[chIndex - 1];
-      const prevEasy = progress[`${subject}|chapter|${prevChap}|easy`] || 0;
-      const prevMod = progress[`${subject}|chapter|${prevChap}|moderate`] || 0;
-      return prevEasy >= 70 && prevMod >= 70;
-    }
-
-    if (level === 'moderate') {
-      return (progress[`${baseKey}|easy`] || 0) >= 70;
-    }
-
-    if (level === 'hard') {
-      return (progress[`${baseKey}|moderate`] || 0) >= 70;
-    }
-  }
-
-  // ---------- (খ) সামেটিভভিত্তিক নিয়ম (1st -> 2nd -> 3rd টেস্ট) ----------
-  if (type === 'summative') {
-    if (level === 'easy') {
-      if (name === '1st') return true;
-      if (name === '2nd') {
-        return (progress[`${subject}|summative|1st|easy`] || 0) >= 70;
-      }
-      if (name === '3rd') {
-        return (progress[`${subject}|summative|2nd|easy`] || 0) >= 70;
-      }
-    }
-
-    if (level === 'moderate') {
-      return (progress[`${baseKey}|easy`] || 0) >= 70;
-    }
-
-    if (level === 'hard') {
-      return (progress[`${baseKey}|moderate`] || 0) >= 70;
-    }
-  }
-
-  return false;
-}
-
-// ==================== ২. প্রশ্ন ফিল্টার করা (3rd সামেটিভ = পুরো সাবজেক্ট / টেস্ট পরীক্ষা) ====================
-function getQuestionsForSelection(allQuestions, subject, type, name, level) {
-  return allQuestions.filter(q => {
-    const matchSubject = q.subject === subject;
-    const matchLevel = q.difficulty === level;
-
-    if (!matchSubject || !matchLevel) return false;
-
-    if (type === 'chapter') {
-      return q.chapter === name;
-    }
-
-    if (type === 'summative') {
-      // 3rd সামেটিভ মানে টেস্ট পরীক্ষা — তাই ওই বিষয়ের সব সামেটিভের প্রশ্নই (1st+2nd+3rd) আসবে
-      if (name === '3rd') return true;
-      return q.summative === name;
-    }
-
-    return false;
-  });
-}
-
+  renderSubjects();
+  autoFetchOnlineQuestions();
 </script>
 </body>
 </html>
