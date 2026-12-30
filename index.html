@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Madhyamik MCQ Quiz (WBBSE)</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#059669">
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; font-family: 'Hind Siliguri', 'Segoe UI', sans-serif; }
@@ -30,7 +32,7 @@
     .header {
       background: linear-gradient(135deg, #059669 0%, #0d9488 55%, #0284c7 100%);
       color: #fff;
-      padding: 26px 22px 22px;
+      padding: 22px 20px 18px;
       text-align: center;
     }
     .header h1 {
@@ -42,7 +44,7 @@
     }
     .header p {
       margin: 6px 0 0;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 500;
       opacity: 0.95;
       background: rgba(255,255,255,0.18);
@@ -52,11 +54,13 @@
     }
     .status-bar {
       background: #ffffff;
-      padding: 8px 18px;
+      padding: 8px 16px;
       font-size: 12.5px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
       border-bottom: 1px solid #e2e8f0;
       color: #475569;
     }
@@ -74,7 +78,37 @@
       padding: 2px 10px;
       border-radius: 12px;
     }
-    .content { padding: 24px 20px; }
+    .btn-mini-lb {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #fff;
+      border: none;
+      padding: 4px 11px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.25);
+    }
+    .user-strip {
+      background: #f0fdfa;
+      border-bottom: 1px solid #ccfbf1;
+      padding: 7px 16px;
+      font-size: 12.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #0f766e;
+    }
+    .user-strip button {
+      background: transparent;
+      border: 1px solid #0d9488;
+      color: #0f766e;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .content { padding: 22px 20px; }
     .step-title {
       font-size: 18px;
       font-weight: 700;
@@ -82,6 +116,24 @@
       margin: 0 0 16px;
       text-align: center;
     }
+    .form-group { margin-bottom: 14px; text-align: left; }
+    .form-group label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+      transition: 0.2s;
+    }
+    .form-group input:focus { border-color: #0d9488; background: #f0fdfa; }
     .btn {
       display: block;
       width: 100%;
@@ -245,6 +297,29 @@
       display: none;
       line-height: 1.5;
     }
+    .lb-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 11px;
+      padding: 11px 14px;
+      margin: 8px 0;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+    }
+    .lb-row.top1 { background: #fef3c7; border-color: #f59e0b; }
+    .lb-row.top2 { background: #f1f5f9; border-color: #94a3b8; }
+    .lb-row.top3 { background: #ffedd5; border-color: #fb923c; }
+    .lb-rank { font-weight: 700; font-size: 15px; min-width: 30px; }
+    .lb-xp {
+      background: #059669;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 14px;
+    }
     .footer {
       text-align: center;
       padding: 12px 15px;
@@ -263,30 +338,58 @@
     <h1>Madhyamik MCQ Quiz</h1>
     <p>WBBSE Class 10 — অনলাইন ও অফলাইন অনুশীলন</p>
   </div>
+
   <div class="status-bar">
     <span>মার্কিং: <strong>সঠিক +১ | ভুল -০.২৫</strong></span>
-    <span id="net-status" class="online-dot">● চেক করা হচ্ছে...</span>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <button class="btn-mini-lb" onclick="openLeaderboard()">🏆 লিডারবোর্ড</button>
+      <span id="net-status" class="online-dot">● চেক...</span>
+    </div>
+  </div>
+
+  <div id="user-strip" class="user-strip hidden">
+    <span>👤 <strong id="display-user-id"></strong></span>
+    <button onclick="resetProfile()">প্রোফাইল পরিবর্তন</button>
   </div>
 
   <div class="content">
-    <!-- ধাপ ১: বিষয় নির্বাচন -->
-    <div id="step-subject">
+    <!-- ধাপ ০: ছাত্রের রেজিস্ট্রেশন -->
+    <div id="step-register" class="hidden">
+      <p class="step-title">স্বাগতম! কুইজ শুরু করতে রেজিস্ট্রেশন করো</p>
+      <p style="font-size:13px; color:#475569; text-align:center; margin:-8px 0 18px;">
+        তোমার নাম ও জন্মতারিখ দিয়ে একটি ইউনিক লিডারবোর্ড কোড তৈরি হবে।
+      </p>
+      <div class="form-group">
+        <label for="reg-name">তোমার পুরো নাম (Name):</label>
+        <input type="text" id="reg-name" placeholder="যেমন: Rahul Das" maxlength="40">
+      </div>
+      <div class="form-group">
+        <label for="reg-school">স্কুলের নাম (School Name):</label>
+        <input type="text" id="reg-school" placeholder="যেমন: Govt. Model School, Ratua-1" maxlength="80">
+      </div>
+      <div class="form-group">
+        <label for="reg-dob">জন্মতারিখ (Date of Birth):</label>
+        <input type="date" id="reg-dob">
+      </div>
+      <button class="btn btn-primary" onclick="registerUser()">রেজিস্ট্রেশন করে শুরু করো &rarr;</button>
+    </div>
+
+    <!-- ধাপ ১: বিষয় নির্বাচন -->
+    <div id="step-subject" class="hidden">
       <p class="step-title">তোমার বিষয় (Subject) বেছে নাও</p>
       <div id="subject-list"></div>
     </div>
 
-    <!-- ধাপ ২: অধ্যায় ও সামেটিভ নির্বাচন -->
+    <!-- ধাপ ২: অধ্যায় ও সামেটিভ নির্বাচন -->
     <div id="step-topic" class="hidden">
       <button class="btn-back" onclick="showStep('step-subject')">&larr; বিষয় পরিবর্তন</button>
       <p class="step-title" id="topic-title">অধ্যায় বা সামেটিভ পরীক্ষা বেছে নাও</p>
 
-      <!-- অধ্যায় অনুযায়ী -->
       <p style="font-size:14px; font-weight:700; color:#0f766e; margin:10px 0 6px;">
         অধ্যায় অনুযায়ী অনুশীলন (Easy → Moderate → Hard):
       </p>
       <div id="chapter-list" style="margin-bottom:20px;"></div>
 
-      <!-- সামেটিভ পরীক্ষা -->
       <div style="border-top:2px solid #e2e8f0; padding-top:16px;">
         <p style="font-size:14px; font-weight:700; color:#4f46e5; margin:0 0 8px;">
           সামেটিভ ও টেস্ট পরীক্ষা (Easy → Moderate → Hard):
@@ -294,7 +397,6 @@
         <div id="summative-list"></div>
       </div>
 
-      <!-- লেভেল সিলেকশন প্যানেল (অধ্যায় ও সামেটিভ উভয়ের জন্য) -->
       <div id="difficulty-panel" class="hidden" style="margin-top:16px; background:#f1f5f9; padding:16px; border-radius:14px; border:1px solid #cbd5e1;">
         <p id="diff-panel-title" style="font-weight:700; font-size:15px; color:#0f172a; margin:0 0 6px; text-align:center;"></p>
         <p style="font-size:12.5px; color:#475569; text-align:center; margin:0 0 12px;">
@@ -303,7 +405,6 @@
         <div id="difficulty-buttons"></div>
       </div>
 
-      <!-- অনলাইন প্রশ্নব্যাংক / PYQ স্লট -->
       <div style="border-top:2px solid #e2e8f0; margin-top:18px; padding-top:14px;">
         <button class="btn btn-online" onclick="loadOnlinePYQ()">
           🌐 অনলাইন প্রশ্নব্যাংক ও মাধ্যমিক PYQ (নেট প্রয়োজন)
@@ -334,7 +435,8 @@
       <div class="score-circle">
         <span id="final-score">0/10</span>
       </div>
-      <p id="result-msg" style="font-weight:600; margin-bottom:15px;"></p>
+      <p id="result-msg" style="font-weight:600; margin-bottom:8px;"></p>
+      <p id="xp-earned-msg" style="font-size:13.5px; color:#d97706; font-weight:700; margin:0 0 15px;"></p>
 
       <button class="btn btn-primary" onclick="restartSameQuiz()">নতুন প্রশ্ন দিয়ে আবার দাও</button>
       <button class="btn btn-outline" onclick="openTopicScreenAgain()">অন্য অধ্যায় / সামেটিভ বেছে নাও</button>
@@ -342,18 +444,28 @@
       <h4 style="text-align:left; margin:20px 0 10px; color:#0f766e; border-bottom:2px solid #e2e8f0; padding-bottom:5px;">উত্তরপত্র ও মূল্যায়ন:</h4>
       <div id="review-container"></div>
     </div>
+
+    <!-- ধাপ ৫: লিডারবোর্ড স্ক্রিন -->
+    <div id="step-leaderboard" class="hidden">
+      <button class="btn-back" onclick="backFromLeaderboard()">&larr; ফিরে যাও</button>
+      <p class="step-title">🏆 সেরা ১০ ছাত্র (Top 10 Leaderboard)</p>
+      <p style="font-size:12.5px; color:#64748b; text-align:center; margin:-10px 0 14px;">
+        নিরাপত্তার জন্য এখানে শুধু নাম ও জন্মতারিখের ইউনিক কোড দেখানো হচ্ছে।
+      </p>
+      <div id="leaderboard-list"></div>
+    </div>
   </div>
 
   <div class="footer">
-    Developed by <strong>Bittu Paul</strong>
+    © 2026 <strong>Bittu Paul</strong>. All rights reserved.
   </div>
 </div>
 
 <script>
   const ONLINE_API_URL = 'https://script.google.com/macros/s/AKfycbyE12EpuTJgbC3w56-LKO1hDI_tUyHYVekC7GItr1iLXMmmiaTXQYOrBAm4FJOPgGtxUw/exec';
   const PROGRESS_KEY = 'madhyamik_mcq_progress_v2';
+  const USER_KEY = 'madhyamik_mcq_user_v1';
 
-  // অফলাইন ডেমো প্রশ্নব্যাংক (অনলাইনে শিট থেকে লোড না হলে এগুলো কাজ করবে)
   const localQuestions = [
     { className: 'Class 10', subject: 'জীবন বিজ্ঞান', summative: '1st', difficulty: 'easy', chapter: 'জীবজগতে নিয়ন্ত্রণ ও সমন্বয়', question: 'উদ্ভিদের কাণ্ডের আলোর দিকে বৃদ্ধি পাওয়াকে কী বলে?', options: ['হাইড্রোট্রপিক চলন', 'ফটোট্রপিক চলন', 'জিওট্রপিক চলন', 'সিসমোন্যাস্টিক চলন'], correctIndex: 1, explanation: 'আলোর উৎসের দিকে উদ্ভিদের অঙ্গের চলনকে পজিটিভ ফটোট্রপিক চলন বলে।' },
     { className: 'Class 10', subject: 'জীবন বিজ্ঞান', summative: '1st', difficulty: 'easy', chapter: 'জীবজগতে নিয়ন্ত্রণ ও সমন্বয়', question: 'অক্সিন হরমোনের রাসায়নিক নাম কী?', options: ['ইন্ডোল অ্যাসিটিক অ্যাসিড', 'জিব্বেরেলিক অ্যাসিড', 'অ্যাবসাইসিক অ্যাসিড', 'সাইটোকাইনিন'], correctIndex: 0, explanation: 'অক্সিনের রাসায়নিক নাম IAA (Indole Acetic Acid)।' },
@@ -379,6 +491,7 @@
     'ইংরেজি':      { icon: '🔤', bg: 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)', desc: 'English Grammar & Text' }
   };
 
+  let currentUser = null;
   let selectedSubject = '';
   let currentChapterList = [];
   let lastQuizType = '';
@@ -390,7 +503,107 @@
   let timerInterval = null;
   let remainingSeconds = 0;
 
-  // ==================== প্রোগ্রেস সেভ ও লক/আনলক লজিক ====================
+  // ==================== ইউজার রেজিস্ট্রেশন ====================
+  function getSavedUser() {
+    try { return JSON.parse(localStorage.getItem(USER_KEY) || 'null'); }
+    catch { return null; }
+  }
+
+  function makeStudentId(name, dob) {
+    const cleanName = name.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12) || 'STUDENT';
+    const cleanDob = dob.replace(/-/g, '');
+    return `${cleanName}_${cleanDob}`;
+  }
+
+  function updateUserStrip() {
+    const strip = document.getElementById('user-strip');
+    if (currentUser && currentUser.studentId) {
+      document.getElementById('display-user-id').innerText = currentUser.studentId;
+      strip.classList.remove('hidden');
+    } else {
+      strip.classList.add('hidden');
+    }
+  }
+
+  function registerUser() {
+    const name = document.getElementById('reg-name').value.trim();
+    const school = document.getElementById('reg-school').value.trim();
+    const dob = document.getElementById('reg-dob').value;
+
+    if (!name || !school || !dob) {
+      alert('অনুগ্রহ করে তোমার নাম, স্কুলের নাম এবং জন্মতারিখ—তিনটিই পূরণ করো।');
+      return;
+    }
+
+    currentUser = {
+      studentId: makeStudentId(name, dob),
+      name,
+      school,
+      dob
+    };
+    localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
+    updateUserStrip();
+
+    // অনলাইনে থাকলে Google Sheet-এ রেজিস্ট্রেশন পাঠাও
+    if (navigator.onLine) {
+      fetch(ONLINE_API_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'register', ...currentUser, xp: 0 })
+      }).catch(() => {});
+    }
+
+    showStep('step-subject');
+  }
+
+  function resetProfile() {
+    if (!confirm('তুমি কি প্রোফাইল পরিবর্তন করতে চাও?')) return;
+    localStorage.removeItem(USER_KEY);
+    currentUser = null;
+    updateUserStrip();
+    showStep('step-register');
+  }
+
+  // ==================== লিডারবোর্ড ====================
+  async function openLeaderboard() {
+    showStep('step-leaderboard');
+    const container = document.getElementById('leaderboard-list');
+    if (!navigator.onLine) {
+      container.innerHTML = `<p style="text-align:center; color:#dc2626; font-weight:600;">লিডারবোর্ড দেখতে ইন্টারনেট সংযোগ চালু করো!</p>`;
+      return;
+    }
+    container.innerHTML = `<p style="text-align:center; color:#64748b;">লোড হচ্ছে...</p>`;
+    try {
+      const res = await fetch(`${ONLINE_API_URL}?action=leaderboard`);
+      const list = await res.json();
+      if (!Array.isArray(list) || list.length === 0) {
+        container.innerHTML = `<p style="text-align:center; color:#64748b;">এখনো কোনো স্কোর জমা হয়নি। প্রথম হয়ে যাও!</p>`;
+        return;
+      }
+      container.innerHTML = list.map((item, idx) => {
+        const cls = idx === 0 ? 'top1' : (idx === 1 ? 'top2' : (idx === 2 ? 'top3' : ''));
+        const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `${idx + 1}.`));
+        return `
+          <div class="lb-row ${cls}">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="lb-rank">${medal}</span>
+              <span style="font-weight:700; color:#0f172a; font-size:14.5px;">${item.studentId || item.name}</span>
+            </div>
+            <span class="lb-xp">${item.xp} XP</span>
+          </div>
+        `;
+      }).join('');
+    } catch {
+      container.innerHTML = `<p style="text-align:center; color:#dc2626;">লিডারবোর্ড লোড করা যায়নি। একটু পরে আবার চেষ্টা করো।</p>`;
+    }
+  }
+
+  function backFromLeaderboard() {
+    showStep(currentUser ? 'step-subject' : 'step-register');
+  }
+
+  // ==================== প্রোগ্রেস সেভ ও লক/আনলক ====================
   function getProgress() {
     try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}'); }
     catch { return {}; }
@@ -416,9 +629,8 @@
       if (level === 'easy') {
         if (chIndex <= 0) return true;
         const prevChap = chapterList[chIndex - 1];
-        const prevEasy = progress[`${subject}|chapter|${prevChap}|easy`] || 0;
-        const prevMod = progress[`${subject}|chapter|${prevChap}|moderate`] || 0;
-        return prevEasy >= 70 && prevMod >= 70;
+        return (progress[`${subject}|chapter|${prevChap}|easy`] || 0) >= 70
+            && (progress[`${subject}|chapter|${prevChap}|moderate`] || 0) >= 70;
       }
       if (level === 'moderate') return (progress[`${baseKey}|easy`] || 0) >= 70;
       if (level === 'hard') return (progress[`${baseKey}|moderate`] || 0) >= 70;
@@ -433,7 +645,6 @@
       if (level === 'moderate') return (progress[`${baseKey}|easy`] || 0) >= 70;
       if (level === 'hard') return (progress[`${baseKey}|moderate`] || 0) >= 70;
     }
-
     return false;
   }
 
@@ -442,33 +653,27 @@
       if (q.subject !== subject) return false;
       const qDiff = (q.difficulty || 'easy').toLowerCase();
       if (level && qDiff !== level) return false;
-
       if (type === 'chapter') return q.chapter === name;
       if (type === 'summative') {
-        if (name === '3rd') return true; // টেস্ট পরীক্ষা = পুরো সাবজেক্টের সব প্রশ্ন
+        if (name === '3rd') return true;
         return q.summative === name;
       }
       return false;
     });
   }
 
-  // ==================== নেটওয়ার্ক স্ট্যাটাস ও অনলাইন প্রশ্ন লোড ====================
+  // ==================== নেটওয়ার্ক ও ডেটা ফেচ ====================
   function updateNetworkStatus() {
     const el = document.getElementById('net-status');
-    if (navigator.onLine) {
-      el.innerText = '● অনলাইন';
-      el.className = 'online-dot';
-    } else {
-      el.innerText = '● অফলাইন';
-      el.className = 'offline-dot';
-    }
+    if (navigator.onLine) { el.innerText = '● অনলাইন'; el.className = 'online-dot'; }
+    else { el.innerText = '● অফলাইন'; el.className = 'offline-dot'; }
   }
   window.addEventListener('online', updateNetworkStatus);
   window.addEventListener('offline', updateNetworkStatus);
   updateNetworkStatus();
 
   async function autoFetchOnlineQuestions() {
-    if (!navigator.onLine || ONLINE_API_URL.includes('এখানে_আপনার')) return;
+    if (!navigator.onLine) return;
     try {
       const res = await fetch(ONLINE_API_URL);
       const data = await res.json();
@@ -476,13 +681,11 @@
         allQuestions = [...data, ...localQuestions];
         renderSubjects();
       }
-    } catch (e) {
-      console.log('অনলাইন প্রশ্ন লোড করা যায়নি, অফলাইন ডেটা চালু আছে।');
-    }
+    } catch {}
   }
 
   function showStep(stepId) {
-    ['step-subject', 'step-topic', 'quiz-screen', 'result-screen'].forEach(id => {
+    ['step-register', 'step-subject', 'step-topic', 'quiz-screen', 'result-screen', 'step-leaderboard'].forEach(id => {
       document.getElementById(id).classList.add('hidden');
     });
     document.getElementById(stepId).classList.remove('hidden');
@@ -497,7 +700,7 @@
     return arr;
   }
 
-  // ==================== সাবজেক্ট ও অধ্যায় রেন্ডার ====================
+  // ==================== সাবজেক্ট ও অধ্যায় রেন্ডার ====================
   function renderSubjects() {
     const subjects = [...new Set(allQuestions.map(q => q.subject))];
     const container = document.getElementById('subject-list');
@@ -532,11 +735,8 @@
     document.getElementById('topic-title').innerText = sub;
     document.getElementById('difficulty-panel').classList.add('hidden');
 
-    currentChapterList = [...new Set(allQuestions
-      .filter(q => q.subject === sub)
-      .map(q => q.chapter))];
+    currentChapterList = [...new Set(allQuestions.filter(q => q.subject === sub).map(q => q.chapter))];
 
-    // ১. অধ্যায় বাটন রেন্ডার (Easy + Moderate ক্লিয়ার না হলে পরের অধ্যায় লক)
     const chContainer = document.getElementById('chapter-list');
     chContainer.innerHTML = '';
     currentChapterList.forEach((ch, idx) => {
@@ -546,38 +746,27 @@
       btn.style.display = 'flex';
       btn.style.justifyContent = 'space-between';
       btn.style.alignItems = 'center';
-      btn.innerHTML = `
-        <span style="text-align:left;">${idx + 1}. ${ch}</span>
-        <span>${unlocked ? '▶' : '🔒'}</span>
-      `;
+      btn.innerHTML = `<span style="text-align:left;">${idx + 1}. ${ch}</span><span>${unlocked ? '▶' : '🔒'}</span>`;
       btn.onclick = unlocked
         ? () => openDifficultyPanel('chapter', ch, `${idx + 1}. ${ch}`)
-        : () => alert('এই অধ্যায়টি লক আছে! আগের অধ্যায়ের Easy এবং Moderate দুটিতেই কমপক্ষে ৭০% নম্বর পেলে এটি আনলক হবে।');
+        : () => alert('আগের অধ্যায়ের Easy এবং Moderate দুটিতেই কমপক্ষে ৭০% নম্বর পেলে এটি আনলক হবে।');
       chContainer.appendChild(btn);
     });
 
-    // ২. সামেটিভ বাটন রেন্ডার (1st -> 2nd -> 3rd টেস্ট)
     const sumContainer = document.getElementById('summative-list');
     sumContainer.innerHTML = '';
-    const sumItems = [
+    [
       { id: '1st', title: '১ম সামেটিভ মক টেস্ট', reqText: '' },
       { id: '2nd', title: '২য় সামেটিভ মক টেস্ট', reqText: '১ম সামেটিভের Easy-তে ৭০%+ পেলে আনলক হবে' },
       { id: '3rd', title: '৩য় সামেটিভ / টেস্ট পরীক্ষা (সম্পূর্ণ সিলেবাস)', reqText: '২য় সামেটিভের Easy-তে ৭০%+ পেলে আনলক হবে' }
-    ];
-
-    sumItems.forEach(s => {
+    ].forEach(s => {
       const unlocked = isLevelUnlocked(sub, 'summative', s.id, 'easy', currentChapterList);
       const btn = document.createElement('button');
-      btn.className = unlocked
-        ? (s.id === '3rd' ? 'btn btn-outline' : 'btn btn-summative')
-        : 'btn btn-locked';
+      btn.className = unlocked ? (s.id === '3rd' ? 'btn btn-outline' : 'btn btn-summative') : 'btn btn-locked';
       btn.style.display = 'flex';
       btn.style.justifyContent = 'space-between';
       btn.style.alignItems = 'center';
-      btn.innerHTML = `
-        <span style="text-align:left;">${s.title}</span>
-        <span>${unlocked ? '▶' : '🔒'}</span>
-      `;
+      btn.innerHTML = `<span style="text-align:left;">${s.title}</span><span>${unlocked ? '▶' : '🔒'}</span>`;
       btn.onclick = unlocked
         ? () => openDifficultyPanel('summative', s.id, s.title)
         : () => alert(`এই পরীক্ষাটি লক আছে! ${s.reqText}।`);
@@ -587,9 +776,7 @@
     showStep('step-topic');
   }
 
-  function openTopicScreenAgain() {
-    selectSubject(selectedSubject);
-  }
+  function openTopicScreenAgain() { selectSubject(selectedSubject); }
 
   function openDifficultyPanel(type, name, displayTitle) {
     const panel = document.getElementById('difficulty-panel');
@@ -598,13 +785,11 @@
     btnContainer.innerHTML = '';
 
     const progress = getProgress();
-    const levels = [
+    [
       { id: 'easy', label: '🟢 সহজ (Easy)', desc: '১০টি প্রশ্ন | ১০ মিনিট', bg: 'linear-gradient(135deg, #10b981, #059669)' },
       { id: 'moderate', label: '🟡 মাঝারি (Moderate)', desc: '১০টি প্রশ্ন | ১০ মিনিট', bg: 'linear-gradient(135deg, #f59e0b, #d97706)' },
       { id: 'hard', label: '🔴 কঠিন (Hard)', desc: '১০টি প্রশ্ন | ১০ মিনিট', bg: 'linear-gradient(135deg, #f43f5e, #e11d48)' }
-    ];
-
-    levels.forEach(lvl => {
+    ].forEach(lvl => {
       const unlocked = isLevelUnlocked(selectedSubject, type, name, lvl.id, currentChapterList);
       const bestScore = progress[`${selectedSubject}|${type}|${name}|${lvl.id}`];
       const scoreBadge = bestScore !== undefined ? ` (সর্বোচ্চ: ${bestScore.toFixed(0)}%)` : '';
@@ -620,15 +805,13 @@
       btn.innerHTML = `
         <div style="text-align:left;">
           <div style="font-size:15.5px; font-weight:700;">${lvl.label}${scoreBadge}</div>
-          <div style="font-size:12px; opacity:${unlocked ? '0.9' : '0.8'};">
-            ${unlocked ? lvl.desc : 'আগের লেভেলে ৭০% পেয়ে আনলক করো'}
-          </div>
+          <div style="font-size:12px; opacity:${unlocked ? '0.9' : '0.8'};">${unlocked ? lvl.desc : 'আগের লেভেলে ৭০% পেয়ে আনলক করো'}</div>
         </div>
         <div style="font-size:20px;">${unlocked ? (bestScore >= 70 ? '✅' : '▶') : '🔒'}</div>
       `;
       btn.onclick = unlocked
         ? () => startQuiz(type, name, lvl.id)
-        : () => alert('এই লেভেলটি লক করা আছে! আগের লেভেলে নেগেটিভ মার্কিংসহ কমপক্ষে ৭০% নম্বর পেলে এটি আনলক হবে।');
+        : () => alert('আগের লেভেলে নেগেটিভ মার্কিংসহ কমপক্ষে ৭০% নম্বর পেলে এটি আনলক হবে।');
       btnContainer.appendChild(btn);
     });
 
@@ -665,10 +848,7 @@
     timerInterval = setInterval(() => {
       remainingSeconds--;
       updateTimerDisplay();
-      if (remainingSeconds <= 0) {
-        clearInterval(timerInterval);
-        submitQuiz(true);
-      }
+      if (remainingSeconds <= 0) { clearInterval(timerInterval); submitQuiz(true); }
     }, 1000);
 
     showStep('quiz-screen');
@@ -722,6 +902,7 @@
     const finalScore = Number(rawScore.toFixed(2));
     const percentage = (finalScore / quizQuestions.length) * 100;
     const isPassed = percentage >= 70;
+    const earnedXP = Math.max(0, Math.round(correctCount * 10));
 
     let unlockedMsg = '';
     if ((lastQuizType === 'chapter' || lastQuizType === 'summative') && selectedDifficulty) {
@@ -730,6 +911,26 @@
         if (selectedDifficulty === 'easy') unlockedMsg = ' 🔓 পরবর্তী লেভেল আনলক হয়েছে!';
         else if (selectedDifficulty === 'moderate') unlockedMsg = ' 🔓 Hard লেভেল ও পরের ধাপ আনলক হয়েছে!';
       }
+    }
+
+    // অনলাইনে Google Sheet-এ স্কোর ও XP পাঠানো
+    if (currentUser && navigator.onLine) {
+      fetch(ONLINE_API_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'score',
+          ...currentUser,
+          subject: selectedSubject,
+          type: lastQuizType,
+          topic: lastQuizValue,
+          level: selectedDifficulty || 'pyq',
+          score: finalScore,
+          percentage: Number(percentage.toFixed(1)),
+          xp: earnedXP
+        })
+      }).catch(() => {});
     }
 
     const reviewContainer = document.getElementById('review-container');
@@ -782,45 +983,49 @@
       <span style="color:#dc2626;">✘ ভুল: ${wrongCount} (-${(wrongCount * 0.25).toFixed(2)})</span> &nbsp;|&nbsp;
       <span style="color:#64748b;">– বাকি: ${skippedCount} (0)</span>
     `;
+    document.getElementById('xp-earned-msg').innerText = `⭐ অর্জিত পয়েন্ট: +${earnedXP} XP`;
 
     updateNetworkStatus();
     showStep('result-screen');
   }
 
   function unlockExplanation(expId, btn) {
-    if (!navigator.onLine) {
-      alert('ব্যাখ্যা দেখার জন্য তোমার ফোনের ইন্টারনেট (Mobile Data বা Wi-Fi) অন করো!');
-      return;
-    }
+    if (!navigator.onLine) { alert('ব্যাখ্যা দেখার জন্য ইন্টারনেট অন করো!'); return; }
     btn.style.display = 'none';
     document.getElementById(expId).style.display = 'block';
   }
 
   async function loadOnlinePYQ() {
-    if (!navigator.onLine) {
-      alert('অনলাইন প্রশ্নব্যাংক ও মাধ্যমিক PYQ দেখার জন্য ইন্টারনেট অন করো!');
-      return;
-    }
+    if (!navigator.onLine) { alert('অনলাইন প্রশ্নব্যাংক ও মাধ্যমিক PYQ দেখার জন্য ইন্টারনেট অন করো!'); return; }
     try {
       const res = await fetch(ONLINE_API_URL);
       const onlineData = await res.json();
       const filtered = onlineData.filter(q => q.subject === selectedSubject);
-      if (filtered.length === 0) {
-        alert('এই বিষয়ের অনলাইন প্রশ্ন এখনও আপলোড করা হয়নি।');
-        return;
-      }
+      if (filtered.length === 0) { alert('এই বিষয়ের অনলাইন প্রশ্ন এখনও আপলোড করা হয়নি।'); return; }
       startQuiz('online', 'pyq', '', filtered);
-    } catch (err) {
+    } catch {
       alert('সার্ভার থেকে প্রশ্ন লোড করতে সমস্যা হচ্ছে। একটু পরে আবার চেষ্টা করো।');
     }
   }
 
-  function restartSameQuiz() {
-    startQuiz(lastQuizType, lastQuizValue, selectedDifficulty);
-  }
+  function restartSameQuiz() { startQuiz(lastQuizType, lastQuizValue, selectedDifficulty); }
 
+  // ==================== অ্যাপ শুরু ====================
   renderSubjects();
+  currentUser = getSavedUser();
+  updateUserStrip();
+  showStep(currentUser ? 'step-subject' : 'step-register');
   autoFetchOnlineQuestions();
+</script>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(() => console.log('Service Worker Registered!'))
+        .catch(err => console.log('SW Error:', err));
+    });
+  }
 </script>
 </body>
 </html>
