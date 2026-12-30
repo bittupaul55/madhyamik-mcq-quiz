@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Madhyamik MCQ Quiz (WBBSE)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Hind Siliguri', 'Segoe UI', sans-serif; }
+    body {
+      margin: 0;
+      padding: 20px 12px;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+      color: #1e293b;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .app-container {
+      width: 100%;
+      max-width: 680px;
+      background: #f8fafc;
+      border-radius: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .header {
+      background: linear-gradient(135deg, #059669 0%, #0d9488 55%, #0284c7 100%);
+      color: #fff;
+      padding: 26px 22px 22px;
+      text-align: center;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .header p {
+      margin: 6px 0 0;
+      font-size: 14px;
+      font-weight: 500;
+      opacity: 0.95;
+      background: rgba(255,255,255,0.18);
+      display: inline-block;
+      padding: 3px 14px;
+      border-radius: 20px;
+    }
+    .status-bar {
+      background: #ffffff;
+      padding: 8px 18px;
+      font-size: 12.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e2e8f0;
+      color: #475569;
+    }
+    .online-dot {
+      color: #059669;
+      font-weight: 700;
+      background: #d1fae5;
+      padding: 2px 10px;
+      border-radius: 12px;
+    }
+    .offline-dot {
+      color: #dc2626;
+      font-weight: 700;
+      background: #fee2e2;
+      padding: 2px 10px;
+      border-radius: 12px;
+    }
+    .content { padding: 24px 20px; }
+    .step-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0 0 16px;
+      text-align: center;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 14px 18px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14); }
+    .btn:active { transform: translateY(0); }
+    .btn-primary { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #fff; }
+    .btn-summative { background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); color: #fff; }
+    .btn-online { background: linear-gradient(135deg, #ec4899 0%, #be185d 100%); color: #fff; }
+    .btn-outline {
+      background: #ffffff;
+      color: #0f766e;
+      border: 2px solid #0d9488;
+      box-shadow: 0 2px 6px rgba(13, 148, 136, 0.08);
+    }
+    .btn-outline:hover { background: #f0fdfa; }
+    .btn-back {
+      background: #e2e8f0;
+      color: #1e293b;
+      padding: 7px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      width: auto;
+      display: inline-block;
+      margin-bottom: 14px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-back:hover { background: #cbd5e1; }
+    .quiz-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #ffffff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .timer-badge {
+      background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+      color: #fff;
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 14.5px;
+      box-shadow: 0 3px 8px rgba(225, 29, 72, 0.3);
+    }
+    #q-chapter-tag {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .question-text {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      line-height: 1.55;
+      color: #0f172a;
+      background: #fff;
+      padding: 16px;
+      border-radius: 12px;
+      border-left: 5px solid #0d9488;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .option-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 13px 16px;
+      margin: 9px 0;
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-radius: 11px;
+      font-size: 15.5px;
+      font-weight: 500;
+      color: #1e293b;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .option-btn:hover { border-color: #0d9488; background: #f0fdfa; transform: translateX(3px); }
+    .option-btn.selected {
+      background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+      border-color: #059669;
+      color: #064e3b;
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(5, 150, 105, 0.18);
+    }
+    .nav-btns { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; }
+    .score-circle {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #10b981 0%, #0284c7 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      margin: 14px auto;
+      font-size: 30px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(5, 150, 105, 0.35);
+      border: 5px solid #fff;
+    }
+    .review-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 12px 0;
+      text-align: left;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .review-card.correct-card { border-left: 5px solid #10b981; }
+    .review-card.wrong-card { border-left: 5px solid #f43f5e; }
+    .btn-unlock-exp {
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+      box-shadow: 0 3px 8px rgba(234, 88, 12, 0.25);
+    }
+    .explanation {
+      background: #fef3c7;
+      border-left: 4px solid #f59e0b;
+      padding: 10px 12px;
+      margin-top: 10px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      color: #78350f;
+      display: none;
+      line-height: 1.5;
+    }
+    .footer {
+      text-align: center;
+      padding: 12px 15px;
+      font-size: 12.5px;
+      color: #64748b;
+      background: #f1f5f9;
+      border-top: 1px solid #e2e8f0;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="header">
+    <h1>Madhyamik MCQ Quiz</h1>
+    <p>WBBSE Class 10 — অনলাইন ও অফলাইন অনুশীলন</p>
+  </div>
+  <div class="status-bar">
+    <span>মার্কিং: <strong>সঠিক +১ | ভুল -০.২৫</strong></span>
+    <span id="net-status" class="online-dot">● চেক করা হচ্ছে...</span>
+  </div>
+
+  <div class="content">
+    <!-- ধাপ ১: সরাসরি বিষয় নির্বাচন -->
+    <div id="step-subject">
+      <p class="step-title">তোমার বিষয় (Subject) বেছে নাও</p>
+      <div id="subject-list"></div>
+    </div>
+
+    <!-- ধাপ ২: অধ্যায় ও সামেটিভ নির্বাচন -->
+    <div id="step-topic" class="hidden">
+      <button class="btn-back" onclick="showStep('step-subject')">&larr; বিষয় পরিবর্তন</button>
+      <p class="step-title" id="topic-title">অধ্যায় বা সামেটিভ পরীক্ষা বেছে নাও</p>
+
+      <!-- উপরের দিকে: অধ্যায় অনুযায়ী -->
+      <p style="font-size:14px; font-weight:700; color:#0f766e; margin:10px 0 6px;">অধ্যায় অনুযায়ী অনুশীলন (১০টি প্রশ্ন | ১০ মিনিট):</p>
+      <div id="chapter-list" style="margin-bottom:20px;"></div>
+
+      <!-- নিচের দিকে: সামেটিভ পরীক্ষা -->
+      <div style="border-top:2px solid #e2e8f0; padding-top:16px;">
+        <p style="font-size:14px; font-weight:700; color:#4f46e5; margin:0 0 8px;">সামেটিভ মক টেস্ট (Easy → Moderate → Hard):</p>
+        <button class="btn btn-summative" onclick="openDifficultyPanel('1st', '১ম সামেটিভ')">১ম সামেটিভ মক টেস্ট</button>
+        <button class="btn btn-summative" onclick="openDifficultyPanel('2nd', '২য় সামেটিভ')">২য় সামেটিভ মক টেস্ট</button>
+        <button class="btn btn-outline" onclick="openDifficultyPanel('3rd', '৩য় সামেটিভ / ফাইনাল')">৩য় সামেটিভ / ফাইনাল মক টেস্ট</button>
+      </div>
+
+      <!-- লেভেল সিলেকশন প্যানেল -->
+      <div id="difficulty-panel" class="hidden" style="margin-top:16px; background:#f1f5f9; padding:16px; border-radius:14px; border:1px solid #cbd5e1;">
+        <p id="diff-panel-title" style="font-weight:700; font-size:15px; color:#0f172a; margin:0 0 6px; text-align:center;"></p>
+        <p style="font-size:12.5px; color:#475569; text-align:center; margin:0 0 12px;">
+          নিয়ম: সঠিক <strong>+1</strong> | ভুল <strong>-0.25</strong> • পরবর্তী লেভেল ও উত্তরপত্র আনলক করতে কমপক্ষে <strong>৭০%</strong> পেতে হবে।
+        </p>
+        <div id="difficulty-buttons"></div>
+      </div>
+
+      <!-- অনলাইন প্রশ্নব্যাংক / PYQ স্লট -->
+      <div style="border-top:2px solid #e2e8f0; margin-top:18px; padding-top:14px;">
+        <button class="btn btn-online" onclick="loadOnlinePYQ()">
+          🌐 অনলাইন প্রশ্নব্যাংক ও মাধ্যমিক PYQ (নেট প্রয়োজন)
+        </button>
+      </div>
+    </div>
+
+    <!-- ধাপ ৩: কুইজ স্ক্রিন -->
+    <div id="quiz-screen" class="hidden">
+      <div class="quiz-topbar">
+        <span id="q-counter" style="font-weight:bold; font-size:14px; color:#0f766e;">প্রশ্ন ১ / ১০</span>
+        <span id="timer-display" class="timer-badge">10:00</span>
+      </div>
+      <div id="q-chapter-tag"></div>
+      <div id="question-box" class="question-text"></div>
+      <div id="options-box"></div>
+      <div class="nav-btns">
+        <button id="prev-btn" class="btn btn-outline" style="width:45%;" onclick="prevQuestion()">&larr; আগেরটি</button>
+        <button id="next-btn" class="btn btn-primary" style="width:45%;" onclick="nextQuestion()">পরবর্তী &rarr;</button>
+        <button id="submit-btn" class="btn btn-summative hidden" style="width:45%;" onclick="confirmSubmit()">সাবমিট করো</button>
+      </div>
+    </div>
+
+    <!-- ধাপ ৪: ফলাফল স্ক্রিন -->
+    <div id="result-screen" class="hidden" style="text-align:center;">
+      <h3 style="margin-bottom:5px;">পরীক্ষা সম্পন্ন হয়েছে!</h3>
+      <p id="auto-submit-note" style="color:#dc2626; font-size:13px; font-weight:bold; margin:0;"></p>
+      <div class="score-circle">
+        <span id="final-score">0/10</span>
+      </div>
+      <p id="result-msg" style="font-weight:600; margin-bottom:15px;"></p>
+
+      <button class="btn btn-primary" onclick="restartSameQuiz()">নতুন প্রশ্ন দিয়ে আবার দাও</button>
+      <button class="btn btn-outline" onclick="showStep('step-topic')">অন্য অধ্যায় / সামেটিভ বেছে নাও</button>
+
+      <h4 style="text-align:left; margin:20px 0 10px; color:#0f766e; border-bottom:2px solid #e2e8f0; padding-bottom:5px;">উত্তরপত্র ও মূল্যায়ন:</h4>
+      <div id="review-container"></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Developed by <strong>Bittu Paul</strong>
+  </div>
+</div>
+
+<script>
+  // Google Sheet Apps Script /exec লিংক (Maker-Checker দিয়ে শিট তৈরি হলে এখানে বসাবেন)
+  const ONLINE_API_URL = 'https://script.google.com/macros/s/AKfycbyE12EpuTJgbC3w56-LKO1hDI_tUyHYVekC7GItr1iLXMmmiaTXQYOrBAm4FJOPgGtxUw/exec';
+
+  // ==================== প্রশ্নব্যাংক (Class 10) ====================
+  const allQuestions = [
+    { className: 'Class 10', subject: 'জীবন বিজ্ঞান', summative: '1st', difficulty: 'easy', chapter: 'জীবজগতে নিয়ন্ত্রণ ও সমন্বয়', question: 'উদ্ভিদের কাণ্ডের আলোর দিকে বৃদ্ধি পাওয়াকে কী বলে?', options: ['হাইড্রোট্রপিক চলন', 'ফটোট্রপিক চলন', 'জিওট্রপিক চলন', 'সিসমোন্যাস্টিক চলন'], correctIndex: 1, explanation: 'আলোর উৎসের দিকে উদ্ভিদের অঙ্গের চলনকে পজিটিভ ফটোট্রপিক চলন বলে।' },
+    { className: 'Class 10', subject: 'জীবন বিজ্ঞান', summative: '1st', difficulty: 'easy', chapter: 'জীবজগতে নিয়ন্ত্রণ ও সমন্বয়', question: 'অক্সিন হরমোনের রাসায়নিক নাম কী?', options: ['ইন্ডোল অ্যাসিটিক অ্যাসিড', 'জিব্বেরেলিক অ্যাসিড', 'অ্যাবসাইসিক অ্যাসিড', 'সাইটোকাইনিন'], correctIndex: 0, explanation: 'অক্সিনের রাসায়নিক নাম IAA (Indole Acetic Acid)।' },
+    { className: 'Class 10', subject: 'জীবন বিজ্ঞান', summative: '1st', difficulty: 'moderate', chapter: 'জীবজগতে নিয়ন্ত্রণ ও সমন্বয়', question: 'কোন হরমোনটিকে "আতঙ্ক বা জরুরি অবস্থার হরমোন" বলে?', options: ['ইনসুলিন', 'থাইরক্সিন', 'অ্যাড্রিনালিন', 'ইস্ট্রোজেন'], correctIndex: 2, explanation: 'ভয়, রাগ বা উত্তেজনার সময় অ্যাড্রিনালিন হরমোন ক্ষরিত হয়।' },
+    { className: 'Class 10', subject: 'জীবন বিজ্ঞান', summative: '1st', difficulty: 'hard', chapter: 'জীবনের প্রবহমানতা', question: 'কোশ বিভাজনের কোন দশায় ক্রোমোজোমগুলি বেমের বিষুব অঞ্চলে সজ্জিত হয়?', options: ['প্রোফেজ', 'মেটাফেজ', 'অ্যানাফেজ', 'টেলোফেজ'], correctIndex: 1, explanation: 'মেটাফেজ দশায় ক্রোমোজোমগুলি স্পষ্টভাবে মেটাফেজ প্লেটে সজ্জিত হয়।' },
+    { className: 'Class 10', subject: 'ভৌত বিজ্ঞান', summative: '1st', difficulty: 'easy', chapter: 'পরিবেশের জন্য ভাবনা', question: 'বায়ুমণ্ডলের কোন স্তরে ওজোন গ্যাসের স্তর অবস্থান করে?', options: ['ট্রপোস্ফিয়ার', 'স্ট্র্যাটোস্ফিয়ার', 'মেসোস্ফিয়ার', 'থার্মোস্ফিয়ার'], correctIndex: 1, explanation: 'স্ট্র্যাটোস্ফিয়ার স্তরে ওজোন স্তর সূর্যের অতিবেগুনি রশ্মি শোষণ করে।' },
+    { className: 'Class 10', subject: 'গণিত', summative: '1st', difficulty: 'easy', chapter: 'সরল সুদকষা', question: 'বার্ষিক r% সরল সুদের হারে P টাকার t বছরের সুদ (I) কত?', options: ['I = Prt / 100', 'I = P(1+r/100)ᵗ', 'I = 100 / Prt', 'I = Pr / t'], correctIndex: 0, explanation: 'সরল সুদের মূল সূত্র I = (P × r × t) / 100।' },
+    { className: 'Class 10', subject: 'ইতিহাস', summative: '1st', difficulty: 'easy', chapter: 'প্রতিরোধ ও বিদ্রোহ', question: 'সাঁওতাল বিদ্রোহ (হুল) কত খ্রিস্টাব্দে শুরু হয়?', options: ['১৮৫৫ সালে', '১৮৫৭ সালে', '১৮৩০ সালে', '১৮৫৯ সালে'], correctIndex: 0, explanation: 'সিধু ও কানুর নেতৃত্বে ১৮৫৫ সালে সাঁওতাল বিদ্রোহ শুরু হয়।' },
+    { className: 'Class 10', subject: 'ভূগোল', summative: '1st', difficulty: 'easy', chapter: 'বহির্জাত প্রক্রিয়া', question: 'পৃথিবীর বৃহত্তম নদী-বদ্বীপ কোনটি?', options: ['নীলনদের বদ্বীপ', 'গঙ্গা-ব্রহ্মপুত্র বদ্বীপ', 'মিসিসিপি বদ্বীপ', 'অ্যামাজন বদ্বীপ'], correctIndex: 1, explanation: 'গঙ্গা ও ব্রহ্মপুত্র নদীর মিলিত বদ্বীপ বিশ্বের বৃহত্তম বদ্বীপ।' },
+    { className: 'Class 10', subject: 'বাংলা', summative: '1st', difficulty: 'easy', chapter: 'জ্ঞানচক্ষু', question: '"জ্ঞানচক্ষু" গল্পটি কার লেখা?', options: ['রবীন্দ্রনাথ ঠাকুর', 'আশাপূর্ণা দেবী', 'শরৎচন্দ্র চট্টোপাধ্যায়', 'বিভূতিভূষণ বন্দ্যোপাধ্যায়'], correctIndex: 1, explanation: 'আশাপূর্ণা দেবীর বিখ্যাত ছোটগল্প "জ্ঞানচক্ষু"।' },
+    { className: 'Class 10', subject: 'ইংরেজি', summative: '1st', difficulty: 'easy', chapter: "Father's Help", question: 'Who wrote the story "Father\'s Help"?', options: ['Rabindranath Tagore', 'R. K. Narayan', 'Ruskin Bond', 'Premchand'], correctIndex: 1, explanation: 'R. K. Narayan wrote "Father\'s Help" from Malgudi Days.' }
+  ];
+
+  // সাবজেক্ট আইকন ও রঙের থিম
+  const subjectThemes = {
+    'জীবন বিজ্ঞান': { icon: '🌿', bg: 'linear-gradient(135deg, #10b981 0%, #059669 100%)', desc: 'Biology & Environment' },
+    'ভৌত বিজ্ঞান': { icon: '⚛️', bg: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)', desc: 'Physics & Chemistry' },
+    'গণিত':        { icon: '📐', bg: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)', desc: 'Mathematics' },
+    'ইতিহাস':      { icon: '🏛️', bg: 'linear-gradient(135deg, #b45309 0%, #78350f 100%)', desc: 'History' },
+    'ভূগোল':       { icon: '🌍', bg: 'linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%)', desc: 'Geography' },
+    'বাংলা':       { icon: '📖', bg: 'linear-gradient(135deg, #ec4899 0%, #be185d 100%)', desc: 'Bengali Literature' },
+    'ইংরেজি':      { icon: '🔤', bg: 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)', desc: 'English Grammar & Text' }
+  };
+
+  let selectedSubject = '';
+  let selectedSummative = '';
+  let selectedDifficulty = '';
+  let lastQuizType = '';
+  let lastQuizValue = '';
+  let quizQuestions = [];
+  let userAnswers = [];
+  let currentIndex = 0;
+  let timerInterval = null;
+  let remainingSeconds = 0;
+
+  function updateNetworkStatus() {
+    const el = document.getElementById('net-status');
+    if (navigator.onLine) {
+      el.innerText = '● অনলাইন';
+      el.className = 'online-dot';
+    } else {
+      el.innerText = '● অফলাইন';
+      el.className = 'offline-dot';
+    }
+  }
+  window.addEventListener('online', updateNetworkStatus);
+  window.addEventListener('offline', updateNetworkStatus);
+  updateNetworkStatus();
+
+  function showStep(stepId) {
+    ['step-subject', 'step-topic', 'quiz-screen', 'result-screen'].forEach(id => {
+      document.getElementById(id).classList.add('hidden');
+    });
+    document.getElementById(stepId).classList.remove('hidden');
+  }
+
+  function shuffleArray(array) {
+    const arr = array.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  // অ্যাপ খুললেই সরাসরি সাবজেক্ট বাটনগুলো দেখাবে
+  function renderSubjects() {
+    const subjects = [...new Set(allQuestions.map(q => q.subject))];
+    const container = document.getElementById('subject-list');
+    container.innerHTML = '';
+
+    subjects.forEach(sub => {
+      const theme = subjectThemes[sub] || { icon: '📚', bg: 'linear-gradient(135deg, #10b981 0%, #059669 100%)', desc: 'Madhyamik Subject' };
+      const btn = document.createElement('button');
+      btn.className = 'btn';
+      btn.style.background = theme.bg;
+      btn.style.color = '#fff';
+      btn.style.display = 'flex';
+      btn.style.justifyContent = 'space-between';
+      btn.style.alignItems = 'center';
+      btn.style.padding = '14px 18px';
+      btn.innerHTML = `
+        <div style="text-align:left;">
+          <div style="font-size:17px; font-weight:700;">${sub}</div>
+          <div style="font-size:12px; opacity:0.9; font-weight:400;">${theme.desc}</div>
+        </div>
+        <div style="font-size:30px; background:rgba(255,255,255,0.2); width:50px; height:50px; display:flex; align-items:center; justify-content:center; border-radius:12px;">
+          ${theme.icon}
+        </div>
+      `;
+      btn.onclick = () => selectSubject(sub);
+      container.appendChild(btn);
+    });
+  }
+  renderSubjects();
+
+  function selectSubject(sub) {
+    selectedSubject = sub;
+    document.getElementById('topic-title').innerText = `${sub}`;
+    document.getElementById('difficulty-panel').classList.add('hidden');
+    const chapters = [...new Set(allQuestions
+      .filter(q => q.subject === sub)
+      .map(q => q.chapter))];
+    const container = document.getElementById('chapter-list');
+    container.innerHTML = '';
+    chapters.forEach(ch => {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-outline';
+      btn.innerText = `${ch} (১০টি প্রশ্ন | ১০ মিনিট)`;
+      btn.onclick = () => startQuiz('chapter', ch);
+      container.appendChild(btn);
+    });
+    showStep('step-topic');
+  }
+
+  // localStorage-এ লক/আনলক ম্যানেজমেন্ট
+  function getUnlockKey(sub, sum) { return `madhyamik_unlocked_${sub}_${sum}`; }
+  function getUnlockedLevel(sub, sum) { return Number(localStorage.getItem(getUnlockKey(sub, sum)) || 1); }
+  function unlockNextLevel(sub, sum, currentDiff) {
+    let lvl = getUnlockedLevel(sub, sum);
+    if (currentDiff === 'easy' && lvl < 2) localStorage.setItem(getUnlockKey(sub, sum), 2);
+    else if (currentDiff === 'moderate' && lvl < 3) localStorage.setItem(getUnlockKey(sub, sum), 3);
+  }
+
+  function openDifficultyPanel(sumValue, sumTitle) {
+    selectedSummative = sumValue;
+    const panel = document.getElementById('difficulty-panel');
+    document.getElementById('diff-panel-title').innerText = `${sumTitle} — লেভেল বেছে নাও`;
+    const btnContainer = document.getElementById('difficulty-buttons');
+    btnContainer.innerHTML = '';
+
+    const unlocked = getUnlockedLevel(selectedSubject, sumValue);
+    const levels = [
+      { id: 'easy', label: '🟢 সহজ (Easy)', desc: '১০টি প্রশ্ন | ১০ মিনিট', req: 1, bg: 'linear-gradient(135deg, #10b981, #059669)' },
+      { id: 'moderate', label: '🟡 মাঝারি (Moderate)', desc: '১০টি প্রশ্ন | ১০ মিনিট', req: 2, bg: 'linear-gradient(135deg, #f59e0b, #d97706)' },
+      { id: 'hard', label: '🔴 কঠিন (Hard)', desc: '১০টি প্রশ্ন | ১০ মিনিট', req: 3, bg: 'linear-gradient(135deg, #f43f5e, #e11d48)' }
+    ];
+
+    levels.forEach(lvl => {
+      const isUnlocked = unlocked >= lvl.req;
+      const btn = document.createElement('button');
+      btn.className = 'btn';
+      btn.style.display = 'flex';
+      btn.style.justifyContent = 'space-between';
+      btn.style.alignItems = 'center';
+      btn.style.color = isUnlocked ? '#fff' : '#64748b';
+      btn.style.background = isUnlocked ? lvl.bg : '#e2e8f0';
+      btn.style.cursor = isUnlocked ? 'pointer' : 'not-allowed';
+      btn.innerHTML = `
+        <div style="text-align:left;">
+          <div style="font-size:15.5px; font-weight:700;">${lvl.label}</div>
+          <div style="font-size:12px; opacity:${isUnlocked ? '0.9' : '0.8'};">${isUnlocked ? lvl.desc : 'আগের লেভেলে ৭০% পেয়ে আনলক করো'}</div>
+        </div>
+        <div style="font-size:20px;">${isUnlocked ? '▶' : '🔒'}</div>
+      `;
+      btn.onclick = isUnlocked
+        ? () => startQuiz('summative', sumValue, lvl.id)
+        : () => alert('এই লেভেলটি লক করা আছে! আগের লেভেলে নেগেটিভ মার্কিংসহ কমপক্ষে ৭০% নম্বর পেলে এটি আনলক হবে।');
+      btnContainer.appendChild(btn);
+    });
+    panel.classList.remove('hidden');
+    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function startQuiz(type, value, difficulty = '', customPool = null) {
+    lastQuizType = type;
+    lastQuizValue = value;
+    selectedDifficulty = difficulty;
+
+    let pool = customPool ? customPool : allQuestions.filter(q => q.subject === selectedSubject);
+    if (!customPool) {
+      if (type === 'chapter') {
+        pool = pool.filter(q => q.chapter === value);
+      } else if (type === 'summative') {
+        if (value !== 'all') {
+          const sumFiltered = pool.filter(q => q.summative === value);
+          if (sumFiltered.length > 0) pool = sumFiltered;
+        }
+        if (difficulty) {
+          const diffFiltered = pool.filter(q => (q.difficulty || 'easy') === difficulty);
+          if (diffFiltered.length > 0) pool = diffFiltered;
+        }
+      }
+    }
+
+    if (pool.length === 0) {
+      alert('এই বিভাগে এখনও কোনো প্রশ্ন যোগ করা হয়নি।');
+      return;
+    }
+
+    const picked = shuffleArray(pool).slice(0, Math.min(10, pool.length));
+    quizQuestions = picked.map(q => {
+      const mappedOpts = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correctIndex }));
+      return { ...q, shuffledOptions: shuffleArray(mappedOpts) };
+    });
+
+    userAnswers = new Array(quizQuestions.length).fill(null);
+    currentIndex = 0;
+    remainingSeconds = quizQuestions.length * 60;
+    if (timerInterval) clearInterval(timerInterval);
+    updateTimerDisplay();
+    timerInterval = setInterval(() => {
+      remainingSeconds--;
+      updateTimerDisplay();
+      if (remainingSeconds <= 0) {
+        clearInterval(timerInterval);
+        submitQuiz(true);
+      }
+    }, 1000);
+
+    showStep('quiz-screen');
+    loadQuestion();
+  }
+
+  function updateTimerDisplay() {
+    const mins = Math.floor(remainingSeconds / 60);
+    const secs = remainingSeconds % 60;
+    document.getElementById('timer-display').innerText = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
+  function loadQuestion() {
+    const q = quizQuestions[currentIndex];
+    document.getElementById('q-counter').innerText = `প্রশ্ন ${currentIndex + 1} / ${quizQuestions.length}`;
+    document.getElementById('q-chapter-tag').innerText = `অধ্যায়: ${q.chapter}`;
+    document.getElementById('question-box').innerText = q.question;
+
+    const optBox = document.getElementById('options-box');
+    optBox.innerHTML = '';
+    q.shuffledOptions.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn' + (userAnswers[currentIndex] === idx ? ' selected' : '');
+      btn.innerText = opt.text;
+      btn.onclick = () => { userAnswers[currentIndex] = idx; loadQuestion(); };
+      optBox.appendChild(btn);
+    });
+
+    document.getElementById('prev-btn').disabled = (currentIndex === 0);
+    document.getElementById('next-btn').classList.toggle('hidden', currentIndex === quizQuestions.length - 1);
+    document.getElementById('submit-btn').classList.toggle('hidden', currentIndex !== quizQuestions.length - 1);
+  }
+
+  function prevQuestion() { if (currentIndex > 0) { currentIndex--; loadQuestion(); } }
+  function nextQuestion() { if (currentIndex < quizQuestions.length - 1) { currentIndex++; loadQuestion(); } }
+  function confirmSubmit() { if (confirm('তুমি কি নিশ্চিতভাবে পরীক্ষাটি সাবমিট করতে চাও?')) submitQuiz(false); }
+
+  function submitQuiz(isAuto) {
+    if (timerInterval) clearInterval(timerInterval);
+    let correctCount = 0, wrongCount = 0, skippedCount = 0;
+
+    quizQuestions.forEach((q, i) => {
+      const userIdx = userAnswers[i];
+      const correctIdx = q.shuffledOptions.findIndex(o => o.isCorrect);
+      if (userIdx === null) skippedCount++;
+      else if (userIdx === correctIdx) correctCount++;
+      else wrongCount++;
+    });
+
+    const rawScore = (correctCount * 1) - (wrongCount * 0.25);
+    const finalScore = Number(rawScore.toFixed(2));
+    const percentage = (finalScore / quizQuestions.length) * 100;
+    const isPassed = percentage >= 70;
+
+    let unlockedMsg = '';
+    if (isPassed && lastQuizType === 'summative' && selectedDifficulty) {
+      unlockNextLevel(selectedSubject, selectedSummative, selectedDifficulty);
+      if (selectedDifficulty === 'easy') unlockedMsg = ' 🔓 Moderate লেভেল আনলক হয়েছে!';
+      else if (selectedDifficulty === 'moderate') unlockedMsg = ' 🔓 Hard লেভেল আনলক হয়েছে!';
+    }
+
+    const reviewContainer = document.getElementById('review-container');
+    reviewContainer.innerHTML = !isPassed
+      ? `<div style="background:#fff1f2; border:1px solid #fecdd3; color:#9f1239; padding:12px 14px; border-radius:10px; margin-bottom:14px; font-size:13.5px; text-align:center;">
+          🔒 <strong>সঠিক উত্তর ও ব্যাখ্যা লক আছে!</strong><br>
+          তুমি পেয়েছ <strong>${percentage.toFixed(1)}%</strong>। উত্তরপত্র, ব্যাখ্যা ও পরবর্তী লেভেল আনলক করতে কমপক্ষে <strong>৭০%</strong> নম্বর পেতে হবে।
+        </div>`
+      : `<div style="background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; padding:12px 14px; border-radius:10px; margin-bottom:14px; font-size:13.5px; text-align:center;">
+          🎉 <strong>অভিনন্দন! (${percentage.toFixed(1)}%)</strong>${unlockedMsg}<br>
+          এখন সঠিক উত্তরপত্র ও ব্যাখ্যা আনলক হয়েছে!
+        </div>`;
+
+    quizQuestions.forEach((q, i) => {
+      const userIdx = userAnswers[i];
+      const correctIdx = q.shuffledOptions.findIndex(o => o.isCorrect);
+      const isSkipped = (userIdx === null);
+      const isCorrect = (!isSkipped && userIdx === correctIdx);
+
+      const userText = isSkipped ? 'উত্তর দেওয়া হয়নি (0)' : q.shuffledOptions[userIdx].text;
+      const correctText = q.shuffledOptions[correctIdx].text;
+      const markBadge = isSkipped ? '0' : (isCorrect ? '+1' : '-0.25');
+      const cardClass = isSkipped ? 'review-card' : (isCorrect ? 'review-card correct-card' : 'review-card wrong-card');
+
+      const card = document.createElement('div');
+      card.className = cardClass;
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:5px;">
+          <div style="font-weight:600;">${i + 1}. ${q.question}</div>
+          <span style="font-size:12px; font-weight:700; padding:2px 8px; border-radius:6px; white-space:nowrap; background:${isSkipped ? '#e2e8f0' : (isCorrect ? '#d1fae5' : '#fee2e2')}; color:${isSkipped ? '#475569' : (isCorrect ? '#059669' : '#dc2626')};">${markBadge}</span>
+        </div>
+        <div style="font-size:13.5px;">তোমার উত্তর: <strong style="color:${isSkipped ? '#64748b' : (isCorrect ? '#059669' : '#dc2626')}">${userText}</strong></div>
+        ${isPassed ? `
+          ${!isCorrect ? `<div style="font-size:13.5px; margin-top:3px;">সঠিক উত্তর: <strong style="color:#059669">${correctText}</strong></div>` : ''}
+          <button class="btn-unlock-exp" onclick="unlockExplanation('exp-${i}', this)">ব্যাখ্যা দেখো (নেট প্রয়োজন)</button>
+          <div id="exp-${i}" class="explanation"><strong>ব্যাখ্যা:</strong> ${q.explanation}</div>
+        ` : `
+          <div style="font-size:12.5px; color:#64748b; margin-top:6px;">
+            ${isCorrect ? '✔ এটি সঠিক হয়েছে!' : '🔒 সঠিক উত্তর ও ব্যাখ্যা দেখতে ৭০% নম্বর প্রয়োজন।'}
+          </div>
+        `}
+      `;
+      reviewContainer.appendChild(card);
+    });
+
+    document.getElementById('final-score').innerText = `${finalScore}/${quizQuestions.length}`;
+    document.getElementById('auto-submit-note').innerText = isAuto ? 'সময় শেষ হয়ে যাওয়ায় পরীক্ষাটি অটোমেটিক সাবমিট হয়েছে!' : '';
+    document.getElementById('result-msg').innerHTML = `
+      <span style="color:#059669;">✔ সঠিক: ${correctCount} (+${correctCount})</span> &nbsp;|&nbsp;
+      <span style="color:#dc2626;">✘ ভুল: ${wrongCount} (-${(wrongCount * 0.25).toFixed(2)})</span> &nbsp;|&nbsp;
+      <span style="color:#64748b;">– বাকি: ${skippedCount} (0)</span>
+    `;
+
+    updateNetworkStatus();
+    showStep('result-screen');
+  }
+
+  function unlockExplanation(expId, btn) {
+    if (!navigator.onLine) {
+      alert('ব্যাখ্যা দেখার জন্য তোমার ফোনের ইন্টারনেট (Mobile Data বা Wi-Fi) অন করো!');
+      return;
+    }
+    btn.style.display = 'none';
+    document.getElementById(expId).style.display = 'block';
+  }
+
+  async function loadOnlinePYQ() {
+    if (!navigator.onLine) {
+      alert('অনলাইন প্রশ্নব্যাংক ও মাধ্যমিক PYQ দেখার জন্য ইন্টারনেট অন করো!');
+      return;
+    }
+    if (ONLINE_API_URL.includes('এখানে_আপনার')) {
+      alert('এখনও Google Sheet API লিংকটি বসানো হয়নি। Maker-Checker AI দিয়ে শিট তৈরি করে লিংকটি বসালেই এটি চালু হয়ে যাবে!');
+      return;
+    }
+    try {
+      const res = await fetch(ONLINE_API_URL);
+      const onlineData = await res.json();
+      const filtered = onlineData.filter(q => q.subject === selectedSubject);
+      if (filtered.length === 0) {
+        alert('এই বিষয়ের অনলাইন প্রশ্ন এখনও আপলোড করা হয়নি।');
+        return;
+      }
+      startQuiz('online', 'pyq', '', filtered);
+    } catch (err) {
+      alert('সার্ভার থেকে প্রশ্ন লোড করতে সমস্যা হচ্ছে। একটু পরে আবার চেষ্টা করো।');
+    }
+  }
+
+  function restartSameQuiz() {
+    startQuiz(lastQuizType, lastQuizValue, selectedDifficulty);
+  }
+</script>
+</body>
+</html>
