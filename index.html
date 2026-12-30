@@ -1,5 +1,26 @@
 <!DOCTYPE html>
 <html lang="bn">
+<style>
+  /* পুরো পেজটিকে ল্যাপটপের একদম মাঝখানে রাখার জন্য */
+  body {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    min-height: 100vh !important;
+    margin: 0 !important;
+    width: 100% !important;
+  }
+
+  /* মূল কুইজ কন্টেইনার যেন মাঝখানে থাকে ও ল্যাপটপে সুন্দর দেখায় */
+  body > div, main, .container, #app {
+    margin-left: auto !important;
+    margin-right: auto !important;
+    max-width: 750px !important; /* ল্যাপটপে খুব চওড়া বা খুব সরু না দেখাতে */
+    width: 95% !important;
+    box-sizing: border-box !important;
+  }
+</style>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
