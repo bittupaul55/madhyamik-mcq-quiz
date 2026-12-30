@@ -832,7 +832,7 @@
     if (pool.length === 0) {
       alert('এই লেভেলের প্রশ্ন এখনো তৈরি হচ্ছে বা Google Sheet-এ যুক্ত হয়নি।');
       return;
-    }
+    })
 
     const picked = shuffleArray(pool).slice(0, Math.min(10, pool.length));
     quizQuestions = picked
