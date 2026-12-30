@@ -704,5 +704,79 @@
     startQuiz(lastQuizType, lastQuizValue, selectedDifficulty);
   }
 </script>
+// ==================== ১. আপডেটেড আনলক লজিক (অধ্যায় + সামেটিভ) ====================
+function isLevelUnlocked(subject, type, name, level, chapterList = []) {
+  const progress = getProgress();
+  const baseKey = `${subject}|${type}|${name}`;
+
+  // ---------- (ক) অধ্যায়ভিত্তিক নিয়ম ----------
+  if (type === 'chapter') {
+    const chIndex = chapterList.indexOf(name);
+
+    if (level === 'easy') {
+      // ১ম অধ্যায়ের Easy সবসময় খোলা
+      if (chIndex <= 0) return true;
+
+      // ২য় বা পরের অধ্যায়ের Easy খুলতে হলে আগের অধ্যায়ের Easy ও Moderate দুটিতেই >= 70% পেতে হবে
+      const prevChap = chapterList[chIndex - 1];
+      const prevEasy = progress[`${subject}|chapter|${prevChap}|easy`] || 0;
+      const prevMod = progress[`${subject}|chapter|${prevChap}|moderate`] || 0;
+      return prevEasy >= 70 && prevMod >= 70;
+    }
+
+    if (level === 'moderate') {
+      return (progress[`${baseKey}|easy`] || 0) >= 70;
+    }
+
+    if (level === 'hard') {
+      return (progress[`${baseKey}|moderate`] || 0) >= 70;
+    }
+  }
+
+  // ---------- (খ) সামেটিভভিত্তিক নিয়ম (1st -> 2nd -> 3rd টেস্ট) ----------
+  if (type === 'summative') {
+    if (level === 'easy') {
+      if (name === '1st') return true;
+      if (name === '2nd') {
+        return (progress[`${subject}|summative|1st|easy`] || 0) >= 70;
+      }
+      if (name === '3rd') {
+        return (progress[`${subject}|summative|2nd|easy`] || 0) >= 70;
+      }
+    }
+
+    if (level === 'moderate') {
+      return (progress[`${baseKey}|easy`] || 0) >= 70;
+    }
+
+    if (level === 'hard') {
+      return (progress[`${baseKey}|moderate`] || 0) >= 70;
+    }
+  }
+
+  return false;
+}
+
+// ==================== ২. প্রশ্ন ফিল্টার করা (3rd সামেটিভ = পুরো সাবজেক্ট / টেস্ট পরীক্ষা) ====================
+function getQuestionsForSelection(allQuestions, subject, type, name, level) {
+  return allQuestions.filter(q => {
+    const matchSubject = q.subject === subject;
+    const matchLevel = q.difficulty === level;
+
+    if (!matchSubject || !matchLevel) return false;
+
+    if (type === 'chapter') {
+      return q.chapter === name;
+    }
+
+    if (type === 'summative') {
+      // 3rd সামেটিভ মানে টেস্ট পরীক্ষা — তাই ওই বিষয়ের সব সামেটিভের প্রশ্নই (1st+2nd+3rd) আসবে
+      if (name === '3rd') return true;
+      return q.summative === name;
+    }
+
+    return false;
+  });
+}
 </body>
 </html>
