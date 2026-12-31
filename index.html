@@ -54,6 +54,7 @@
     .bg-3 { background: linear-gradient(135deg, #b45309, #ea580c); }
     .bg-4 { background: linear-gradient(135deg, #7c3aed, #a855f7); }
     .bg-5 { background: linear-gradient(135deg, #db2777, #ec4899); }
+    .bg-6 { background: linear-gradient(135deg, #0891b2, #06b6d4); }
     .chapter-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px 16px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: 600; color: var(--text); }
     .chapter-card:hover { background: #f0fdfa; border-color: var(--primary-light); }
     .level-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
@@ -126,7 +127,7 @@
     </div>
 
     <div class="topbar" id="userBar" style="display:none; background:#fff;">
-      <div>👤 <strong id="displayStudentId"></strong></div>
+      <div>👤 ID: <strong id="displayStudentId"></strong></div>
       <button class="btn-outline" id="btnChangeProfile">প্রোফাইল পরিবর্তন</button>
     </div>
 
@@ -143,21 +144,25 @@
     </div>
 
     <div class="content">
-      <!-- Screen 1: Registration -->
+      <!-- Screen 1: Registration with DOB -->
       <div id="screenRegister" class="screen">
         <h2 class="section-title">শিক্ষার্থীর তথ্য দিন</h2>
         <div class="input-group">
-          <label>তোমার নাম (ইংরেজি বা বাংলায়)</label>
+          <label>তোমার নাম (ইংরেজিতে লিখলে ID সুন্দর হবে)</label>
           <input type="text" id="inputName" placeholder="যেমন: Bittu Paul" />
+        </div>
+        <div class="input-group">
+          <label>জন্মতারিখ (Date of Birth) *</label>
+          <input type="date" id="inputDob" />
         </div>
         <div class="input-group">
           <label>বিদ্যালয়ের নাম (ঐচ্ছিক)</label>
           <input type="text" id="inputSchool" placeholder="যেমন: Govt. Model School" />
         </div>
-        <button class="btn" id="btnSaveProfile">কুইজ শুরু করো</button>
+        <button class="btn" id="btnSaveProfile">ইউনিক ID তৈরি ও কুইজ শুরু করো</button>
       </div>
 
-      <!-- Screen 2: Subjects -->
+      <!-- Screen 2: All 7 Subjects -->
       <div id="screenSubjects" class="screen">
         <h2 class="section-title">তোমার বিষয় (Subject) বেছে নাও</h2>
         <div id="loadingMsg" class="loader">প্রশ্নভান্ডার লোড হচ্ছে...</div>
@@ -169,8 +174,8 @@
         <button class="back-link" id="backToSubjects">← সব বিষয়ে ফিরে যাও</button>
         <h2 class="section-title" id="selectedSubjectTitle"></h2>
         <div class="tabs">
-          <button class="tab-btn active" id="tabChapter">অধ্যায়ভিত্তিক</button>
-          <button class="tab-btn" id="tabSummative">সামেটিভ (Summative)</button>
+          <button class="tab-btn active" id="tabChapter">অধ্যায়ভিত্তিক (১০টি)</button>
+          <button class="tab-btn" id="tabSummative">সামেটিভ (২৫টি)</button>
         </div>
         <div id="chapterList" class="grid"></div>
       </div>
@@ -180,7 +185,7 @@
         <button class="back-link" id="backToChapters">← অধ্যায়ে ফিরে যাও</button>
         <h2 class="section-title" id="selectedTopicTitle"></h2>
         <p id="timerInfoNote" style="text-align:center; color:var(--muted); margin-bottom:14px; font-size:0.9rem;">
-          প্রতিটি কুইজে র‍্যান্ডম ২৫টি প্রশ্ন থাকবে (প্রতি প্রশ্নে ১ মিনিট, গণিতে ২ মিনিট)। পুরো কুইজে যেকোনো ৪টি প্রশ্নে 50-50 হিন্ট ব্যবহার করা যাবে।
+          অধ্যায়ভিত্তিক কুইজে র‍্যান্ডম ১০টি এবং সামেটিভে ২৫টি প্রশ্ন থাকবে (প্রতি প্রশ্নে ১ মিনিট, গণিতে ২ মিনিট)।
         </p>
         <div class="level-row">
           <button class="btn btn-easy" data-diff="easy">Easy (সহজ)</button>
@@ -193,9 +198,10 @@
       <!-- Screen 5: Quiz -->
       <div id="screenQuiz" class="screen">
         <div class="quiz-meta">
-          <span id="quizProgress">প্রশ্ন ১ / ২৫</span>
+          <span id="quizProgress">প্রশ্ন ১ / ১০</span>
           <span class="timer-pill" id="questionTimer">⏱️ 01:00</span>
-          <button class="hint-btn" id="btnHint">💡 50-50 (4টি বাকি)</button>
+          <!-- 50-50 বাটন: শুধুমাত্র ৩ বার ৭০%-এর কম পেলে তবেই দেখা যাবে -->
+          <button class="hint-btn" id="btnHint" style="display:none;">💡 50-50 (4টি বাকি)</button>
           <button class="bookmark-btn" id="btnToggleBookmark">☆ সেভ করো</button>
         </div>
         <div class="question-box" id="questionText"></div>
@@ -257,22 +263,35 @@
   </div>
 
   <script>
-    // ======= এখানে ধাপ ২ থেকে কপি করা আপনার /exec লিংকটি বসান =======
+    // ======= এখানে আপনার Google Apps Script-এর আসল /exec লিংকটি বসান =======
     const API_URL = "https://script.google.com/macros/s/AKfycbyE12EpuTJgbC3w56-LKO1hDI_tUyHYVekC7GItr1iLXMmmiaTXQYOrBAm4FJOPgGtxUw/exec";
-    // ===============================================================
+    // ======================================================================
 
-    const STORAGE_KEY_QUESTIONS = "madhyamik_mcq_questions_v5";
-    const STORAGE_KEY_PROFILE = "madhyamik_mcq_profile_v1";
+    const STORAGE_KEY_QUESTIONS = "madhyamik_mcq_questions_v7";
+    const STORAGE_KEY_PROFILE = "madhyamik_mcq_profile_v2";
     const STORAGE_KEY_SCORES = "madhyamik_mcq_scores_v1";
     const STORAGE_KEY_ATTEMPTS = "madhyamik_mcq_subject_attempts_v1";
     const STORAGE_KEY_TOTAL_XP = "madhyamik_mcq_total_xp_v1";
     const STORAGE_KEY_BOOKMARKS = "madhyamik_mcq_bookmarks_v1";
     const STORAGE_KEY_STREAK = "madhyamik_mcq_streak_v1";
 
-    const MAX_QUESTIONS_PER_QUIZ = 25; // Google Sheet-এ ৫০/২০০ প্রশ্ন থাকলেও প্রতি কুইজে র‍্যান্ডম ২৫টি প্রশ্ন আসবে
-    const PASS_PERCENTAGE = 70;        // ৭০% পাস মার্ক
-    const MAX_FAILS_PER_SUBJECT = 5;   // প্রতি সাবজেক্টে ৫ বার ব্যর্থ হলে অ্যাড-লক
-    const MAX_HINTS_PER_QUIZ = 4;      // পুরো কুইজে যেকোনো ৪টি প্রশ্নে 50-50 হিন্ট
+    const MAX_QUESTIONS_CHAPTER = 10;   // অধ্যায়ভিত্তিক কুইজে র‍্যান্ডম ১০টি প্রশ্ন
+    const MAX_QUESTIONS_SUMMATIVE = 25; // সামেটিভ কুইজে র‍্যান্ডম ২৫টি প্রশ্ন
+    const PASS_PERCENTAGE = 70;         // ৭০% পাস মার্ক
+    const HINT_UNLOCK_FAILS = 3;        // পরপর ৩ বার ৭০%-এর কম পেলে তবেই 50-50 চালু হবে
+    const MAX_FAILS_PER_SUBJECT = 5;    // পরপর ৫ বার ৭০%-এর কম পেলে অ্যাড-লক
+    const MAX_HINTS_PER_QUIZ = 4;       // 50-50 চালু হলে পুরো কুইজে যেকোনো ৪টি প্রশ্নে ব্যবহার করা যাবে
+
+    // মাধ্যমিকের সব ৭টি বিষয় সবসময় দেখানো হবে
+    const ALL_SUBJECTS = [
+      { name: "জীবন বিজ্ঞান", sub: "Biology & Environment", icon: "🧬" },
+      { name: "ভৌত বিজ্ঞান", sub: "Physics & Chemistry", icon: "⚗️" },
+      { name: "গণিত", sub: "Mathematics (2 Min / Q)", icon: "📐" },
+      { name: "ইতিহাস", sub: "History", icon: "📜" },
+      { name: "ভূগোল", sub: "Geography", icon: "🌍" },
+      { name: "বাংলা", sub: "Bengali Literature", icon: "📖" },
+      { name: "ইংরেজি", sub: "English", icon: "🔤" }
+    ];
 
     const MILESTONES = [
       { min: 0, title: "🌱 নবীন শিক্ষার্থী (Beginner)" },
@@ -293,18 +312,9 @@
     let currentIndex = 0;
     let questionTimerId = null;
     let timeRemaining = 60;
-    let hintsRemaining = MAX_HINTS_PER_QUIZ;
+    let isHintUnlockedThisQuiz = false;
+    let hintsRemaining = 0;
     let hintUsedIndices = new Set();
-
-    const subjectSubtitles = {
-      "জীবন বিজ্ঞান": "Biology & Environment",
-      "ভৌত বিজ্ঞান": "Physics & Chemistry",
-      "গণিত": "Mathematics (2 Min / Q)",
-      "ইতিহাস": "History",
-      "ভূগোল": "Geography",
-      "বাংলা": "Bengali Literature",
-      "ইংরেজি": "English"
-    };
 
     function isMathSubject(subj) {
       const s = String(subj || "").toLowerCase();
@@ -488,6 +498,7 @@
     window.addEventListener("online", updateNetworkBadge);
     window.addEventListener("offline", updateNetworkBadge);
 
+    // Profile with DOB Unique ID
     function getProfile() {
       try { return JSON.parse(localStorage.getItem(STORAGE_KEY_PROFILE) || "null"); }
       catch { return null; }
@@ -508,11 +519,18 @@
 
     document.getElementById("btnSaveProfile").addEventListener("click", () => {
       const name = document.getElementById("inputName").value.trim();
+      const dob = document.getElementById("inputDob").value.trim();
       const school = document.getElementById("inputSchool").value.trim();
       if (!name) { alert("দয়া করে তোমার নাম লেখো।"); return; }
-      const cleanName = name.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10) || "STUDENT";
-      const rand = Math.floor(1000 + Math.random() * 9000);
-      localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify({ name, school, id: `${cleanName}_${rand}` }));
+      if (!dob) { alert("দয়া করে তোমার জন্মতারিখ (Date of Birth) নির্বাচন করো।"); return; }
+
+      // নাম + জন্মতারিখ (DDMM) থেকে ইউনিক ID তৈরি
+      const cleanName = name.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || "STU";
+      const dobParts = dob.split("-"); // YYYY-MM-DD
+      const dobCode = dobParts.length === 3 ? `${dobParts[2]}${dobParts[1]}` : "0000";
+      const id = `${cleanName}_${dobCode}`;
+
+      localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify({ name, dob, school, id }));
       applyProfileUI();
       showScreen("screenSubjects");
       renderSubjects();
@@ -522,6 +540,7 @@
       const p = getProfile();
       if (p) {
         document.getElementById("inputName").value = p.name || "";
+        document.getElementById("inputDob").value = p.dob || "";
         document.getElementById("inputSchool").value = p.school || "";
       }
       showScreen("screenRegister");
@@ -556,26 +575,27 @@
       renderSubjects();
     }
 
+    // সব ৭টি বিষয় সবসময় দেখানো হবে
     function renderSubjects() {
       const container = document.getElementById("subjectList");
       container.innerHTML = "";
-      const subjects = [...new Set(allQuestions.map(q => q.subject).filter(Boolean))];
-      if (subjects.length === 0) {
-        container.innerHTML = `<p style="text-align:center; color:var(--muted);">কোনো প্রশ্ন পাওয়া যায়নি। Google Sheet বা API_URL চেক করুন।</p>`;
-        return;
-      }
-      subjects.forEach((subj, idx) => {
+
+      ALL_SUBJECTS.forEach((subjObj, idx) => {
+        const subj = subjObj.name;
         const count = allQuestions.filter(q => q.subject === subj).length;
         const fails = getSubjectFailCount(subj);
-        const statusBadge = fails >= MAX_FAILS_PER_SUBJECT ? " • 🔒 অ্যাড প্রয়োজন" : "";
+        let statusNote = "";
+        if (fails >= MAX_FAILS_PER_SUBJECT) statusNote = " • 🔒 অ্যাড প্রয়োজন";
+        else if (fails >= HINT_UNLOCK_FAILS) statusNote = " • 💡 50-50 চালু";
+
         const btn = document.createElement("button");
-        btn.className = `subject-card bg-${idx % 6}`;
+        btn.className = `subject-card bg-${idx % 7}`;
         btn.innerHTML = `
           <div>
             <h3>${subj}</h3>
-            <p>${subjectSubtitles[subj] || "Madhyamik Subject"} • ${count}টি প্রশ্ন${statusBadge}</p>
+            <p>${subjObj.sub} • ${count}টি প্রশ্ন${statusNote}</p>
           </div>
-          <div style="font-size:1.5rem;">📘</div>
+          <div style="font-size:1.5rem;">${subjObj.icon}</div>
         `;
         btn.addEventListener("click", () => {
           selectedSubject = subj;
@@ -599,7 +619,7 @@
         : [...new Set(subjQs.map(q => q.summative).filter(Boolean))];
 
       if (items.length === 0) {
-        container.innerHTML = `<p style="text-align:center; color:var(--muted);">এই বিভাগে কোনো তথ্য পাওয়া যায়নি।</p>`;
+        container.innerHTML = `<p style="text-align:center; color:var(--muted);">এই বিষয়ের প্রশ্ন এখনো Google Sheet-এ যুক্ত হচ্ছে।</p>`;
         return;
       }
       items.forEach(item => {
@@ -611,8 +631,13 @@
           selectionValue = item;
           document.getElementById("selectedTopicTitle").textContent = `${selectedSubject} — ${item}`;
           const mins = isMathSubject(selectedSubject) ? "২ মিনিট" : "১ মিনিট";
+          const qCountText = (selectionType === "summative") ? "২৫টি" : "১০টি";
+          const fails = getSubjectFailCount(selectedSubject);
+          const hintNote = fails >= HINT_UNLOCK_FAILS
+            ? " (তোমার জন্য ৪টি 50-50 হিন্ট চালু আছে!)"
+            : " (নিজের চেষ্টায় উত্তর দাও; পরপর ৩ বার ব্যর্থ হলে 50-50 হিন্ট চালু হবে।)";
           document.getElementById("timerInfoNote").textContent =
-            `প্রতিটি কুইজে র‍্যান্ডম ২৫টি প্রশ্ন থাকবে (প্রতি প্রশ্নে ${mins} সময়)। পুরো কুইজে যেকোনো ৪টি প্রশ্নে 50-50 হিন্ট ব্যবহার করা যাবে।`;
+            `প্রতিটি কুইজে র‍্যান্ডম ${qCountText} প্রশ্ন থাকবে (প্রতি প্রশ্নে ${mins} সময়)${hintNote}`;
           showScreen("screenDifficulty");
         });
         container.appendChild(div);
@@ -651,7 +676,9 @@
 
     function startQuiz(difficulty) {
       currentDifficulty = difficulty;
-      if (getSubjectFailCount(selectedSubject) >= MAX_FAILS_PER_SUBJECT) {
+      const fails = getSubjectFailCount(selectedSubject);
+
+      if (fails >= MAX_FAILS_PER_SUBJECT) {
         document.getElementById("adModal").classList.add("active");
         return;
       }
@@ -662,7 +689,8 @@
         return;
       }
 
-      const picked = shuffleArray(pool).slice(0, Math.min(MAX_QUESTIONS_PER_QUIZ, pool.length));
+      const maxAllowed = (selectionType === "summative") ? MAX_QUESTIONS_SUMMATIVE : MAX_QUESTIONS_CHAPTER;
+      const picked = shuffleArray(pool).slice(0, Math.min(maxAllowed, pool.length));
       quizQuestions = picked
         .map(q => {
           const opts = Array.isArray(q.options) ? q.options : [];
@@ -672,8 +700,12 @@
         .filter(q => q.shuffledOptions.length >= 2);
 
       userAnswers = new Array(quizQuestions.length).fill(-1);
-      hintsRemaining = MAX_HINTS_PER_QUIZ;
+
+      // শুধুমাত্র ৩ বার ৭০%-এর কম পেলে তবেই 50-50 হিন্ট আনলক হবে
+      isHintUnlockedThisQuiz = fails >= HINT_UNLOCK_FAILS;
+      hintsRemaining = isHintUnlockedThisQuiz ? MAX_HINTS_PER_QUIZ : 0;
       hintUsedIndices = new Set();
+
       currentIndex = 0;
       showScreen("screenQuiz");
       renderQuestion();
@@ -704,17 +736,23 @@
       const hintBox = document.getElementById("hintBox");
       hintBox.style.display = "none";
 
-      if (hintUsedIndices.has(currentIndex)) {
-        hintBtn.textContent = `💡 হিন্ট ব্যবহৃত (${hintsRemaining}টি বাকি)`;
-        hintBtn.disabled = true;
-        hintBox.innerHTML = `<strong>💡 50-50 হিন্ট:</strong> ২টি ভুল অপশন বাদ দেওয়া হয়েছে!`;
-        hintBox.style.display = "block";
-      } else if (hintsRemaining <= 0) {
-        hintBtn.textContent = "💡 হিন্ট শেষ (0টি বাকি)";
-        hintBtn.disabled = true;
+      if (!isHintUnlockedThisQuiz) {
+        // ৩ বার ব্যর্থ না হলে 50-50 বাটন লুকানো থাকবে
+        hintBtn.style.display = "none";
       } else {
-        hintBtn.textContent = `💡 50-50 (${hintsRemaining}টি বাকি)`;
-        hintBtn.disabled = false;
+        hintBtn.style.display = "inline-block";
+        if (hintUsedIndices.has(currentIndex)) {
+          hintBtn.textContent = `💡 হিন্ট ব্যবহৃত (${hintsRemaining}টি বাকি)`;
+          hintBtn.disabled = true;
+          hintBox.innerHTML = `<strong>💡 50-50 হিন্ট:</strong> ২টি ভুল অপশন বাদ দেওয়া হয়েছে!`;
+          hintBox.style.display = "block";
+        } else if (hintsRemaining <= 0) {
+          hintBtn.textContent = "💡 হিন্ট শেষ (0টি বাকি)";
+          hintBtn.disabled = true;
+        } else {
+          hintBtn.textContent = `💡 50-50 (${hintsRemaining}টি বাকি)`;
+          hintBtn.disabled = false;
+        }
       }
 
       const optContainer = document.getElementById("optionsContainer");
@@ -737,7 +775,7 @@
     }
 
     document.getElementById("btnHint").addEventListener("click", () => {
-      if (hintsRemaining <= 0 || hintUsedIndices.has(currentIndex)) return;
+      if (!isHintUnlockedThisQuiz || hintsRemaining <= 0 || hintUsedIndices.has(currentIndex)) return;
       const q = quizQuestions[currentIndex];
       hintsRemaining--;
       hintUsedIndices.add(currentIndex);
@@ -824,9 +862,13 @@
         const fails = getSubjectFailCount(selectedSubject) + 1;
         setSubjectFailCount(selectedSubject, fails);
         const left = Math.max(0, MAX_FAILS_PER_SUBJECT - fails);
-        statusMsg = left > 0
-          ? `⚠️ ৭০% পাওয়ার জন্য আরও চেষ্টা করো। এই বিষয়ে বাকি সুযোগ: ${left}টি।`
-          : `🔒 এই বিষয়ে ৫ বার ৭০%-এর কম পেয়েছ। পরের বার খেলতে একটি অ্যাড দেখে আনলক করতে হবে।`;
+        if (fails === HINT_UNLOCK_FAILS) {
+          statusMsg = `💡 তুমি পরপর ৩ বার ৭০%-এর কম পেয়েছ। পরের চেষ্টায় তোমার জন্য ৪টি 50-50 হিন্ট চালু থাকবে! (বাকি সুযোগ: ${left}টি)`;
+        } else if (left > 0) {
+          statusMsg = `⚠️ ৭০% পাওয়ার জন্য আরও চেষ্টা করো। এই বিষয়ে বাকি সুযোগ: ${left}টি।`;
+        } else {
+          statusMsg = `🔒 এই বিষয়ে ৫ বার ৭০%-এর কম পেয়েছ। পরের বার খেলতে একটি অ্যাড দেখে আনলক করতে হবে।`;
+        }
       }
 
       document.getElementById("resultSummary").textContent =
