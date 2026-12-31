@@ -1,18 +1,12 @@
 {
-  "name": "Madhyamik MCQ Quiz (WBBSE)",
-  "short_name": "Madhyamik MCQ",
-  "description": "WBBSE Class 10 chapter-wise and summative MCQ practice app with offline support.",
+  "name": "Madhyamik MCQ Quiz",
+  "short_name": "MCQ Quiz",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0f2027",
-  "theme_color": "#059669",
-  "orientation": "portrait",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f766e",
   "icons": [
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
   ]
 }
