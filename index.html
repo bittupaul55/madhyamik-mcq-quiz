@@ -19,8 +19,8 @@
       --warning: #d97706;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; justify-content: center; padding: 12px; }
-    .app { width: 100%; max-width: 720px; background: var(--card); border-radius: 16px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08); overflow: hidden; display: flex; flex-direction: column; min-height: calc(100vh - 24px); }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; justify-content: center; padding: 12px 12px 76px 12px; }
+    .app { width: 100%; max-width: 720px; background: var(--card); border-radius: 16px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08); overflow: hidden; display: flex; flex-direction: column; min-height: calc(100vh - 88px); }
     .header { background: linear-gradient(135deg, #0f766e, #0ea5e9); color: white; padding: 20px 18px; text-align: center; }
     .header h1 { font-size: 1.5rem; margin-bottom: 6px; }
     .header .subtitle { font-size: 0.85rem; opacity: 0.95; background: rgba(255,255,255,0.18); display: inline-block; padding: 4px 12px; border-radius: 999px; }
@@ -32,7 +32,6 @@
     .btn-sm { background: #f59e0b; color: white; border: none; padding: 5px 12px; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: 0.8rem; }
     .btn-outline { background: white; color: var(--text); border: 1px solid #cbd5e1; padding: 4px 10px; border-radius: 8px; cursor: pointer; font-size: 0.8rem; }
 
-    /* Milestone Box */
     .milestone-box { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 12px; padding: 12px 14px; margin: 12px 16px 0; }
     .milestone-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; font-weight: 700; color: #0f766e; margin-bottom: 6px; }
     .progress-bg { width: 100%; height: 8px; background: #ccfbf1; border-radius: 999px; overflow: hidden; }
@@ -67,7 +66,6 @@
     .input-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; }
     .input-group input { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; }
 
-    /* Quiz UI */
     .quiz-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; font-weight: 700; gap: 6px; flex-wrap: wrap; }
     .timer-pill { background: #fee2e2; color: #b91c1c; padding: 4px 10px; border-radius: 999px; font-weight: 800; }
     .hint-btn { background: #e0e7ff; color: #3730a3; border: 1px solid #a5b4fc; padding: 4px 10px; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: 0.8rem; }
@@ -81,7 +79,6 @@
     .option-btn.selected { background: #e0f2fe; border-color: #0284c7; color: #0369a1; font-weight: 700; }
     .option-btn:disabled { cursor: not-allowed; }
 
-    /* Result & Review UI */
     .result-box { text-align: center; padding: 20px; background: #f8fafc; border-radius: 14px; border: 1px solid #e2e8f0; }
     .score-big { font-size: 2.3rem; font-weight: 800; color: var(--primary); margin: 10px 0; }
     .badge-unlock-msg { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 10px; border-radius: 10px; margin: 12px 0; font-weight: 600; font-size: 0.95rem; display: none; }
@@ -102,11 +99,35 @@
     th, td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
     th { background: #f8fafc; font-weight: 700; }
 
-    /* Ad Modal */
     .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75); display: none; justify-content: center; align-items: center; z-index: 9999; padding: 16px; }
     .modal-overlay.active { display: flex; }
     .modal-card { background: white; padding: 24px; border-radius: 16px; max-width: 380px; width: 100%; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
-    .ad-timer { font-size: 2.2rem; font-weight: 800; color: #0f766e; margin: 14px 0; }
+    .ad-timer { font-size: 2.4rem; font-weight: 800; color: #0f766e; margin: 14px 0; }
+
+    .banner-ad-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 58px;
+      background: #ffffff;
+      border-top: 1px solid #cbd5e1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 900;
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+    .banner-ad-placeholder {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      padding: 6px 18px;
+      border-radius: 6px;
+      font-weight: 600;
+      color: #475569;
+    }
   </style>
 </head>
 <body>
@@ -131,7 +152,6 @@
       <button class="btn-outline" id="btnChangeProfile">প্রোফাইল পরিবর্তন</button>
     </div>
 
-    <!-- Milestone Progress Bar -->
     <div class="milestone-box" id="milestoneBox" style="display:none;">
       <div class="milestone-top">
         <span id="currentBadgeTitle">🌱 নবীন শিক্ষার্থী</span>
@@ -144,7 +164,6 @@
     </div>
 
     <div class="content">
-      <!-- Screen 1: Registration with DOB -->
       <div id="screenRegister" class="screen">
         <h2 class="section-title">শিক্ষার্থীর তথ্য দিন</h2>
         <div class="input-group">
@@ -162,14 +181,12 @@
         <button class="btn" id="btnSaveProfile">ইউনিক ID তৈরি ও কুইজ শুরু করো</button>
       </div>
 
-      <!-- Screen 2: All 7 Subjects -->
       <div id="screenSubjects" class="screen">
         <h2 class="section-title">তোমার বিষয় (Subject) বেছে নাও</h2>
         <div id="loadingMsg" class="loader">প্রশ্নভান্ডার লোড হচ্ছে...</div>
         <div id="subjectList" class="grid"></div>
       </div>
 
-      <!-- Screen 3: Chapters / Summative -->
       <div id="screenChapters" class="screen">
         <button class="back-link" id="backToSubjects">← সব বিষয়ে ফিরে যাও</button>
         <h2 class="section-title" id="selectedSubjectTitle"></h2>
@@ -180,7 +197,6 @@
         <div id="chapterList" class="grid"></div>
       </div>
 
-      <!-- Screen 4: Difficulty -->
       <div id="screenDifficulty" class="screen">
         <button class="back-link" id="backToChapters">← অধ্যায়ে ফিরে যাও</button>
         <h2 class="section-title" id="selectedTopicTitle"></h2>
@@ -195,7 +211,6 @@
         <button class="btn btn-secondary" data-diff="all" style="margin-top:12px;">সব লেভেল মিলিয়ে (Mixed)</button>
       </div>
 
-      <!-- Screen 5: Quiz -->
       <div id="screenQuiz" class="screen">
         <div class="quiz-meta">
           <span id="quizProgress">প্রশ্ন ১ / ১০</span>
@@ -209,7 +224,6 @@
         <button class="btn" id="btnNextQuestion" style="margin-top:14px;">পরবর্তী প্রশ্ন →</button>
       </div>
 
-      <!-- Screen 6: Result + Wrong Answers Review + Report -->
       <div id="screenResult" class="screen">
         <div class="result-box">
           <h2>পরীক্ষা সম্পন্ন হয়েছে!</h2>
@@ -222,19 +236,18 @@
         </div>
       </div>
 
-      <!-- Screen 7: Leaderboard -->
       <div id="screenLeaderboard" class="screen">
         <button class="back-link" id="backFromLeaderboard">← ফিরে যাও</button>
-        <h2 class="section-title">🏆 শীর্ষ স্কোরার (Leaderboard)</h2>
+        <h2 class="section-title">🏆 শীর্ষ ১০ স্কোরার (Global Leaderboard)</h2>
         <table>
           <thead>
             <tr><th>#</th><th>শিক্ষার্থীর ID</th><th>স্কোর</th><th>তারিখ</th></tr>
           </thead>
           <tbody id="leaderboardBody"></tbody>
         </table>
+        <div id="myRankBox" style="display:none; margin-top:14px; padding:12px; background:#f0fdfa; border:1px solid #99f6e4; border-radius:10px; text-align:center; font-weight:700; color:#0f766e;"></div>
       </div>
 
-      <!-- Screen 8: Bookmarks -->
       <div id="screenBookmarks" class="screen">
         <button class="back-link" id="backFromBookmarks">← ফিরে যাও</button>
         <h2 class="section-title">🔖 সেভ করা কঠিন প্রশ্নসমূহ</h2>
@@ -243,19 +256,22 @@
     </div>
   </div>
 
-  <!-- Rewarded Ad / Lock Modal -->
+  <div class="banner-ad-bar" id="bannerAdSlot">
+    <div class="banner-ad-placeholder">📢 বিজ্ঞাপনের স্থান (Banner Ad Space — 320x50)</div>
+  </div>
+
   <div id="adModal" class="modal-overlay">
     <div class="modal-card">
       <h3 style="margin-bottom:8px; color:#dc2626;">⚠️ ৫টি সুযোগ শেষ!</h3>
       <p style="font-size:0.95rem; color:#475569; margin-bottom:16px; line-height:1.45;">
-        তুমি এই বিষয়ে পরপর ৫ বার ৭০% নম্বর পেতে ব্যর্থ হয়েছ। একটি ছোট অ্যাড দেখে সাথে সাথে আরেকটি সুযোগ নাও!
+        তুমি এই বিষয়ে পরপর ৫ বার ৭০% নম্বর পেতে ব্যর্থ হয়েছ। একটি ছোট ১০ সেকেন্ডের ভিডিও অ্যাড দেখে সাথে সাথে আরেকটি সুযোগ নাও!
       </p>
       <div id="adTimerArea" style="display:none;">
-        <div style="font-size:0.85rem; color:#64748b;">অ্যাড চলছে... অনুগ্রহ করে অপেক্ষা করো</div>
-        <div class="ad-timer" id="adCountdown">5</div>
+        <div style="font-size:0.85rem; color:#64748b;">ভিডিও অ্যাড চলছে... অনুগ্রহ করে অপেক্ষা করো</div>
+        <div class="ad-timer" id="adCountdown">10</div>
       </div>
       <div id="adButtonsArea">
-        <button class="btn" id="btnWatchAd" style="background:#f59e0b;">📺 অ্যাড দেখে আরেকটি চান্স নাও</button>
+        <button class="btn" id="btnWatchAd" style="background:#f59e0b;">📺 ১০ সেকেন্ডের অ্যাড দেখে আরেকটি চান্স নাও</button>
         <button class="btn btn-secondary" id="btnCloseAdModal">পরে চেষ্টা করব</button>
       </div>
     </div>
@@ -266,10 +282,9 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbyE12EpuTJgbC3w56-LKO1hDI_tUyHYVekC7GItr1iLXMmmiaTXQYOrBAm4FJOPgGtxUw/exec";
     // ======================================================================
 
-    // লিংকের শেষে ?test=1 থাকলে তবেই প্রশ্নের সংখ্যা দেখাবে (শুধু আপনার টেস্টের জন্য)
     const IS_TEST_MODE = new URLSearchParams(window.location.search).has("test");
 
-    const STORAGE_KEY_QUESTIONS = "madhyamik_mcq_questions_v9";
+    const STORAGE_KEY_QUESTIONS = "madhyamik_mcq_questions_v10";
     const STORAGE_KEY_PROFILE = "madhyamik_mcq_profile_v2";
     const STORAGE_KEY_SCORES = "madhyamik_mcq_scores_v1";
     const STORAGE_KEY_ATTEMPTS = "madhyamik_mcq_subject_attempts_v1";
@@ -277,12 +292,13 @@
     const STORAGE_KEY_BOOKMARKS = "madhyamik_mcq_bookmarks_v1";
     const STORAGE_KEY_STREAK = "madhyamik_mcq_streak_v1";
 
-    const MAX_QUESTIONS_CHAPTER = 10;   // অধ্যায়ভিত্তিক কুইজে র‍্যান্ডম ১০টি প্রশ্ন
-    const MAX_QUESTIONS_SUMMATIVE = 25; // সামেটিভ কুইজে র‍্যান্ডম ২৫টি প্রশ্ন
-    const PASS_PERCENTAGE = 70;         // ৭০% পাস মার্ক
-    const HINT_UNLOCK_FAILS = 3;        // পরপর ৩ বার ৭০%-এর কম পেলে তবেই 50-50 চালু হবে
-    const MAX_FAILS_PER_SUBJECT = 5;    // পরপর ৫ বার ৭০%-এর কম পেলে অ্যাড-লক
-    const MAX_HINTS_PER_QUIZ = 4;       // 50-50 চালু হলে পুরো কুইজে যেকোনো ৪টি প্রশ্নে ব্যবহার করা যাবে
+    const MAX_QUESTIONS_CHAPTER = 10;
+    const MAX_QUESTIONS_SUMMATIVE = 25;
+    const PASS_PERCENTAGE = 70;
+    const HINT_UNLOCK_FAILS = 3;
+    const MAX_FAILS_PER_SUBJECT = 5;
+    const MAX_HINTS_PER_QUIZ = 4;
+    const REWARDED_AD_DURATION_SEC = 10;
 
     const ALL_SUBJECTS = [
       { name: "জীবন বিজ্ঞান", sub: "Biology & Environment", icon: "🧬" },
@@ -324,8 +340,7 @@
     }
 
     function getTotalQuizTimeSeconds(subj, qCount) {
-      const perQ = isMathSubject(subj) ? 120 : 60;
-      return qCount * perQ;
+      return qCount * (isMathSubject(subj) ? 120 : 60);
     }
 
     function formatTime(sec) {
@@ -389,7 +404,6 @@
       return { subject, chapter, summative, difficulty, question, options, correctIndex, explanation };
     }
 
-    // Daily Streak
     function getStreakData() {
       try { return JSON.parse(localStorage.getItem(STORAGE_KEY_STREAK) || '{"count":0,"lastDate":""}'); }
       catch { return { count: 0, lastDate: "" }; }
@@ -409,7 +423,6 @@
       updateStreakUI();
     }
 
-    // Bookmarks
     function getBookmarks() {
       try { return JSON.parse(localStorage.getItem(STORAGE_KEY_BOOKMARKS) || "[]"); }
       catch { return []; }
@@ -436,7 +449,6 @@
       else { btn.classList.remove("saved"); btn.textContent = "☆ সেভ করো"; }
     }
 
-    // Attempts
     function getAttemptsData() {
       try { return JSON.parse(localStorage.getItem(STORAGE_KEY_ATTEMPTS) || "{}"); }
       catch { return {}; }
@@ -448,7 +460,6 @@
       localStorage.setItem(STORAGE_KEY_ATTEMPTS, JSON.stringify(data));
     }
 
-    // Milestone / Total XP
     function getTotalXP() { return Number(localStorage.getItem(STORAGE_KEY_TOTAL_XP) || "0"); }
     function getMilestoneInfo(xp) {
       let current = MILESTONES[0], next = null;
@@ -501,7 +512,6 @@
     window.addEventListener("online", updateNetworkBadge);
     window.addEventListener("offline", updateNetworkBadge);
 
-    // Profile with DOB Unique ID
     function getProfile() {
       try { return JSON.parse(localStorage.getItem(STORAGE_KEY_PROFILE) || "null"); }
       catch { return null; }
@@ -873,7 +883,7 @@
         } else if (left > 0) {
           statusMsg = `⚠️ ৭০% পাওয়ার জন্য আরও চেষ্টা করো। এই বিষয়ে বাকি সুযোগ: ${left}টি।`;
         } else {
-          statusMsg = `🔒 এই বিষয়ে ৫ বার ৭০%-এর কম পেয়েছ। পরের বার খেলতে একটি অ্যাড দেখে আনলক করতে হবে।`;
+          statusMsg = `🔒 এই বিষয়ে ৫ বার ৭০%-এর কম পেয়েছ। পরের বার খেলতে একটি ১০ সেকেন্ডের অ্যাড দেখে আনলক করতে হবে।`;
         }
       }
 
@@ -931,11 +941,10 @@
       });
     }
 
-    // Ad Modal Logic
     document.getElementById("btnWatchAd").addEventListener("click", () => {
       document.getElementById("adButtonsArea").style.display = "none";
       document.getElementById("adTimerArea").style.display = "block";
-      let timeLeft = 5;
+      let timeLeft = REWARDED_AD_DURATION_SEC;
       const countdownEl = document.getElementById("adCountdown");
       countdownEl.textContent = timeLeft;
       const timer = setInterval(() => {
@@ -956,31 +965,90 @@
     function saveScore(val) {
       const p = getProfile();
       const id = p ? p.id : "GUEST";
+      const todayStr = new Date().toLocaleDateString("bn-IN");
+
       let list = [];
       try { list = JSON.parse(localStorage.getItem(STORAGE_KEY_SCORES) || "[]"); } catch {}
-      list.push({ id, score: val, date: new Date().toLocaleDateString("bn-IN") });
+      list.push({ id, score: val, date: todayStr });
       list.sort((a, b) => b.score - a.score);
       localStorage.setItem(STORAGE_KEY_SCORES, JSON.stringify(list.slice(0, 20)));
+
+      if (navigator.onLine && API_URL && API_URL.startsWith("http")) {
+        fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "score",
+            student_id: id,
+            score: val,
+            subject: selectedSubject,
+            date: todayStr
+          })
+        }).catch(() => {});
+      }
     }
 
     document.getElementById("btnPlayAgain").addEventListener("click", () => showScreen("screenDifficulty"));
     document.getElementById("btnHomeFromResult").addEventListener("click", () => { renderSubjects(); showScreen("screenSubjects"); });
 
-    document.getElementById("btnLeaderboard").addEventListener("click", () => {
+    document.getElementById("btnLeaderboard").addEventListener("click", async () => {
       const tbody = document.getElementById("leaderboardBody");
+      const myRankBox = document.getElementById("myRankBox");
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">লোড হচ্ছে...</td></tr>`;
+      myRankBox.style.display = "none";
+      showScreen("screenLeaderboard");
+
+      const p = getProfile();
+      const myId = p ? p.id : "";
+      let top10 = [];
+      let myRank = null;
+
+      if (navigator.onLine && API_URL && API_URL.startsWith("http")) {
+        try {
+          const url = `${API_URL}?action=leaderboard&student_id=${encodeURIComponent(myId)}&t=${Date.now()}`;
+          const res = await fetch(url);
+          const data = await res.json();
+          if (data && Array.isArray(data.top10)) {
+            top10 = data.top10;
+            myRank = data.myRank;
+          }
+        } catch (err) {
+          console.error("Leaderboard load error:", err);
+        }
+      }
+
+      if (top10.length === 0) {
+        try {
+          const localList = JSON.parse(localStorage.getItem(STORAGE_KEY_SCORES) || "[]");
+          top10 = localList.slice(0, 10);
+          if (myId) {
+            const idx = localList.findIndex(item => item.id === myId);
+            if (idx !== -1) myRank = { rank: idx + 1, ...localList[idx] };
+          }
+        } catch {}
+      }
+
       tbody.innerHTML = "";
-      let list = [];
-      try { list = JSON.parse(localStorage.getItem(STORAGE_KEY_SCORES) || "[]"); } catch {}
-      if (list.length === 0) {
+      if (top10.length === 0) {
         tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">এখনো কোনো স্কোর জমা হয়নি।</td></tr>`;
       } else {
-        list.forEach((row, i) => {
+        top10.forEach((row, i) => {
+          const isMe = myId && row.id === myId;
           const tr = document.createElement("tr");
-          tr.innerHTML = `<td>${i + 1}</td><td>${row.id}</td><td><strong>${row.score}</strong></td><td>${row.date}</td>`;
+          if (isMe) tr.style.background = "#e0f2fe";
+          tr.innerHTML = `<td>${i + 1}</td><td>${row.id}${isMe ? " (তুমি)" : ""}</td><td><strong>${row.score}</strong></td><td>${row.date}</td>`;
           tbody.appendChild(tr);
         });
       }
-      showScreen("screenLeaderboard");
+
+      if (myRank) {
+        myRankBox.textContent = `তোমার অবস্থান: #${myRank.rank} নম্বরে (স্কোর: ${myRank.score})`;
+        myRankBox.style.display = "block";
+      } else if (myId) {
+        myRankBox.textContent = `তুমি এখনো কোনো স্কোর জমা দাওনি।`;
+        myRankBox.style.display = "block";
+      }
     });
 
     document.getElementById("btnBookmarks").addEventListener("click", () => {
