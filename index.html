@@ -185,7 +185,7 @@
         <button class="back-link" id="backToChapters">← অধ্যায়ে ফিরে যাও</button>
         <h2 class="section-title" id="selectedTopicTitle"></h2>
         <p id="timerInfoNote" style="text-align:center; color:var(--muted); margin-bottom:14px; font-size:0.9rem;">
-          অধ্যায়ভিত্তিক কুইজে র‍্যান্ডম ১০টি এবং সামেটিভে ২৫টি প্রশ্ন থাকবে (প্রতি প্রশ্নে ১ মিনিট, গণিতে ২ মিনিট)।
+          অধ্যায়ভিত্তিক কুইজে র‍্যান্ডম ১০টি (১০ মিনিট) এবং সামেটিভে ২৫টি প্রশ্ন (২৫ মিনিট) থাকবে।
         </p>
         <div class="level-row">
           <button class="btn btn-easy" data-diff="easy">Easy (সহজ)</button>
@@ -199,8 +199,7 @@
       <div id="screenQuiz" class="screen">
         <div class="quiz-meta">
           <span id="quizProgress">প্রশ্ন ১ / ১০</span>
-          <span class="timer-pill" id="questionTimer">⏱️ 01:00</span>
-          <!-- 50-50 বাটন: শুধুমাত্র ৩ বার ৭০%-এর কম পেলে তবেই দেখা যাবে -->
+          <span class="timer-pill" id="quizTotalTimer">⏱️ 10:00</span>
           <button class="hint-btn" id="btnHint" style="display:none;">💡 50-50 (4টি বাকি)</button>
           <button class="bookmark-btn" id="btnToggleBookmark">☆ সেভ করো</button>
         </div>
@@ -210,7 +209,7 @@
         <button class="btn" id="btnNextQuestion" style="margin-top:14px;">পরবর্তী প্রশ্ন →</button>
       </div>
 
-      <!-- Screen 6: Result + Wrong Answers Review -->
+      <!-- Screen 6: Result + Wrong Answers Review + Report -->
       <div id="screenResult" class="screen">
         <div class="result-box">
           <h2>পরীক্ষা সম্পন্ন হয়েছে!</h2>
@@ -267,7 +266,10 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbyE12EpuTJgbC3w56-LKO1hDI_tUyHYVekC7GItr1iLXMmmiaTXQYOrBAm4FJOPgGtxUw/exec";
     // ======================================================================
 
-    const STORAGE_KEY_QUESTIONS = "madhyamik_mcq_questions_v7";
+    // লিংকের শেষে ?test=1 থাকলে তবেই প্রশ্নের সংখ্যা দেখাবে (শুধু আপনার টেস্টের জন্য)
+    const IS_TEST_MODE = new URLSearchParams(window.location.search).has("test");
+
+    const STORAGE_KEY_QUESTIONS = "madhyamik_mcq_questions_v9";
     const STORAGE_KEY_PROFILE = "madhyamik_mcq_profile_v2";
     const STORAGE_KEY_SCORES = "madhyamik_mcq_scores_v1";
     const STORAGE_KEY_ATTEMPTS = "madhyamik_mcq_subject_attempts_v1";
@@ -282,11 +284,10 @@
     const MAX_FAILS_PER_SUBJECT = 5;    // পরপর ৫ বার ৭০%-এর কম পেলে অ্যাড-লক
     const MAX_HINTS_PER_QUIZ = 4;       // 50-50 চালু হলে পুরো কুইজে যেকোনো ৪টি প্রশ্নে ব্যবহার করা যাবে
 
-    // মাধ্যমিকের সব ৭টি বিষয় সবসময় দেখানো হবে
     const ALL_SUBJECTS = [
       { name: "জীবন বিজ্ঞান", sub: "Biology & Environment", icon: "🧬" },
       { name: "ভৌত বিজ্ঞান", sub: "Physics & Chemistry", icon: "⚗️" },
-      { name: "গণিত", sub: "Mathematics (2 Min / Q)", icon: "📐" },
+      { name: "গণিত", sub: "Mathematics (20/50 Min Total)", icon: "📐" },
       { name: "ইতিহাস", sub: "History", icon: "📜" },
       { name: "ভূগোল", sub: "Geography", icon: "🌍" },
       { name: "বাংলা", sub: "Bengali Literature", icon: "📖" },
@@ -309,9 +310,10 @@
     let currentDifficulty = "easy";
     let quizQuestions = [];
     let userAnswers = [];
+    let lastReviewItems = [];
     let currentIndex = 0;
-    let questionTimerId = null;
-    let timeRemaining = 60;
+    let totalTimerId = null;
+    let totalTimeRemaining = 600;
     let isHintUnlockedThisQuiz = false;
     let hintsRemaining = 0;
     let hintUsedIndices = new Set();
@@ -321,8 +323,9 @@
       return s.includes("গণিত") || s.includes("math");
     }
 
-    function getTimePerQuestion(subj) {
-      return isMathSubject(subj) ? 120 : 60;
+    function getTotalQuizTimeSeconds(subj, qCount) {
+      const perQ = isMathSubject(subj) ? 120 : 60;
+      return qCount * perQ;
     }
 
     function formatTime(sec) {
@@ -480,12 +483,12 @@
       }
     }
 
-    function stopQuestionTimer() {
-      if (questionTimerId) { clearInterval(questionTimerId); questionTimerId = null; }
+    function stopTotalTimer() {
+      if (totalTimerId) { clearInterval(totalTimerId); totalTimerId = null; }
     }
 
     function showScreen(id) {
-      if (id !== "screenQuiz") stopQuestionTimer();
+      if (id !== "screenQuiz") stopTotalTimer();
       document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
       document.getElementById(id).classList.add("active");
     }
@@ -524,9 +527,8 @@
       if (!name) { alert("দয়া করে তোমার নাম লেখো।"); return; }
       if (!dob) { alert("দয়া করে তোমার জন্মতারিখ (Date of Birth) নির্বাচন করো।"); return; }
 
-      // নাম + জন্মতারিখ (DDMM) থেকে ইউনিক ID তৈরি
       const cleanName = name.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || "STU";
-      const dobParts = dob.split("-"); // YYYY-MM-DD
+      const dobParts = dob.split("-");
       const dobCode = dobParts.length === 3 ? `${dobParts[2]}${dobParts[1]}` : "0000";
       const id = `${cleanName}_${dobCode}`;
 
@@ -575,7 +577,6 @@
       renderSubjects();
     }
 
-    // সব ৭টি বিষয় সবসময় দেখানো হবে
     function renderSubjects() {
       const container = document.getElementById("subjectList");
       container.innerHTML = "";
@@ -584,16 +585,21 @@
         const subj = subjObj.name;
         const count = allQuestions.filter(q => q.subject === subj).length;
         const fails = getSubjectFailCount(subj);
+
         let statusNote = "";
         if (fails >= MAX_FAILS_PER_SUBJECT) statusNote = " • 🔒 অ্যাড প্রয়োজন";
         else if (fails >= HINT_UNLOCK_FAILS) statusNote = " • 💡 50-50 চালু";
+
+        const countDisplay = IS_TEST_MODE
+          ? ` • [${count}টি প্রশ্ন]`
+          : (count === 0 ? " • আপডেট করা হচ্ছে" : "");
 
         const btn = document.createElement("button");
         btn.className = `subject-card bg-${idx % 7}`;
         btn.innerHTML = `
           <div>
             <h3>${subj}</h3>
-            <p>${subjObj.sub} • ${count}টি প্রশ্ন${statusNote}</p>
+            <p>${subjObj.sub}${countDisplay}${statusNote}</p>
           </div>
           <div style="font-size:1.5rem;">${subjObj.icon}</div>
         `;
@@ -619,25 +625,28 @@
         : [...new Set(subjQs.map(q => q.summative).filter(Boolean))];
 
       if (items.length === 0) {
-        container.innerHTML = `<p style="text-align:center; color:var(--muted);">এই বিষয়ের প্রশ্ন এখনো Google Sheet-এ যুক্ত হচ্ছে।</p>`;
+        container.innerHTML = `<p style="text-align:center; color:var(--muted); padding:20px 0;">⏳ এই বিষয়ের প্রশ্ন আপডেট করা হচ্ছে...</p>`;
         return;
       }
+
       items.forEach(item => {
         const count = subjQs.filter(q => (selectionType === "chapter" ? q.chapter : q.summative) === item).length;
+        const rightText = IS_TEST_MODE ? `${count}টি প্রশ্ন →` : `শুরু করো →`;
+
         const div = document.createElement("div");
         div.className = "chapter-card";
-        div.innerHTML = `<span>${item}</span><span style="color:var(--muted); font-size:0.85rem;">${count}টি প্রশ্ন →</span>`;
+        div.innerHTML = `<span>${item}</span><span style="color:var(--muted); font-size:0.85rem;">${rightText}</span>`;
         div.addEventListener("click", () => {
           selectionValue = item;
           document.getElementById("selectedTopicTitle").textContent = `${selectedSubject} — ${item}`;
-          const mins = isMathSubject(selectedSubject) ? "২ মিনিট" : "১ মিনিট";
-          const qCountText = (selectionType === "summative") ? "২৫টি" : "১০টি";
+          const qCount = (selectionType === "summative") ? MAX_QUESTIONS_SUMMATIVE : MAX_QUESTIONS_CHAPTER;
+          const totalMins = isMathSubject(selectedSubject) ? qCount * 2 : qCount;
           const fails = getSubjectFailCount(selectedSubject);
           const hintNote = fails >= HINT_UNLOCK_FAILS
             ? " (তোমার জন্য ৪টি 50-50 হিন্ট চালু আছে!)"
             : " (নিজের চেষ্টায় উত্তর দাও; পরপর ৩ বার ব্যর্থ হলে 50-50 হিন্ট চালু হবে।)";
           document.getElementById("timerInfoNote").textContent =
-            `প্রতিটি কুইজে র‍্যান্ডম ${qCountText} প্রশ্ন থাকবে (প্রতি প্রশ্নে ${mins} সময়)${hintNote}`;
+            `মোট ${qCount}টি প্রশ্নের জন্য মোট ${totalMins} মিনিট সময় থাকবে।${hintNote}`;
           showScreen("screenDifficulty");
         });
         container.appendChild(div);
@@ -685,7 +694,7 @@
 
       const pool = getQuestionsForSelection(selectedSubject, selectionType, selectionValue, difficulty);
       if (pool.length === 0) {
-        alert("এই লেভেলের প্রশ্ন এখনো তৈরি হচ্ছে বা Google Sheet-এ যুক্ত হয়নি।");
+        alert("এই লেভেলের প্রশ্ন এখনো আপডেট করা হচ্ছে।");
         return;
       }
 
@@ -701,27 +710,29 @@
 
       userAnswers = new Array(quizQuestions.length).fill(-1);
 
-      // শুধুমাত্র ৩ বার ৭০%-এর কম পেলে তবেই 50-50 হিন্ট আনলক হবে
       isHintUnlockedThisQuiz = fails >= HINT_UNLOCK_FAILS;
       hintsRemaining = isHintUnlockedThisQuiz ? MAX_HINTS_PER_QUIZ : 0;
       hintUsedIndices = new Set();
 
       currentIndex = 0;
       showScreen("screenQuiz");
+      startTotalQuizTimer();
       renderQuestion();
     }
 
-    function startQuestionTimer() {
-      stopQuestionTimer();
-      timeRemaining = getTimePerQuestion(selectedSubject);
-      const timerEl = document.getElementById("questionTimer");
-      timerEl.textContent = `⏱️ ${formatTime(timeRemaining)}`;
-      questionTimerId = setInterval(() => {
-        timeRemaining--;
-        timerEl.textContent = `⏱️ ${formatTime(Math.max(0, timeRemaining))}`;
-        if (timeRemaining <= 0) {
-          stopQuestionTimer();
-          goToNextQuestion();
+    function startTotalQuizTimer() {
+      stopTotalTimer();
+      totalTimeRemaining = getTotalQuizTimeSeconds(selectedSubject, quizQuestions.length);
+      const timerEl = document.getElementById("quizTotalTimer");
+      timerEl.textContent = `⏱️ ${formatTime(totalTimeRemaining)}`;
+
+      totalTimerId = setInterval(() => {
+        totalTimeRemaining--;
+        timerEl.textContent = `⏱️ ${formatTime(Math.max(0, totalTimeRemaining))}`;
+        if (totalTimeRemaining <= 0) {
+          stopTotalTimer();
+          alert("সময় শেষ! তোমার পরীক্ষা স্বয়ংক্রিয়ভাবে জমা দেওয়া হচ্ছে।");
+          finishQuiz();
         }
       }, 1000);
     }
@@ -737,7 +748,6 @@
       hintBox.style.display = "none";
 
       if (!isHintUnlockedThisQuiz) {
-        // ৩ বার ব্যর্থ না হলে 50-50 বাটন লুকানো থাকবে
         hintBtn.style.display = "none";
       } else {
         hintBtn.style.display = "inline-block";
@@ -771,7 +781,6 @@
 
       const nextBtn = document.getElementById("btnNextQuestion");
       nextBtn.textContent = currentIndex === quizQuestions.length - 1 ? "পরীক্ষা শেষ ও ফলাফল দেখো" : "পরবর্তী প্রশ্ন →";
-      startQuestionTimer();
     }
 
     document.getElementById("btnHint").addEventListener("click", () => {
@@ -803,22 +812,17 @@
       if (quizQuestions[currentIndex]) toggleBookmark(quizQuestions[currentIndex]);
     });
 
-    function goToNextQuestion() {
+    document.getElementById("btnNextQuestion").addEventListener("click", () => {
       if (currentIndex < quizQuestions.length - 1) {
         currentIndex++;
         renderQuestion();
       } else {
         finishQuiz();
       }
-    }
-
-    document.getElementById("btnNextQuestion").addEventListener("click", () => {
-      stopQuestionTimer();
-      goToNextQuestion();
     });
 
     function finishQuiz() {
-      stopQuestionTimer();
+      stopTotalTimer();
       const total = quizQuestions.length;
       let correctCount = 0, wrongCount = 0, skippedCount = 0;
       const reviewItems = [];
@@ -838,6 +842,8 @@
           reviewItems.push({ q: q.question, userText: q.shuffledOptions[selectedIdx].text, correctText, explanation: q.explanation });
         }
       });
+
+      lastReviewItems = reviewItems;
 
       const score = Math.round((correctCount - wrongCount * 0.25) * 100) / 100;
       const percent = total > 0 ? Math.round((score / total) * 100) : 0;
@@ -885,12 +891,44 @@
               <div class="review-user-wrong">তোমার উত্তর: ${item.userText}</div>
               <div class="review-ans">সঠিক উত্তর: ${item.correctText}</div>
               ${item.explanation ? `<div class="review-exp"><strong>ব্যাখ্যা:</strong> ${item.explanation}</div>` : ""}
+              <button class="btn-outline" style="margin-top:8px; color:#dc2626; border-color:#fca5a5;" onclick="reportQuestion(${idx})">
+                🚩 উত্তরে ভুল মনে হলে রিপোর্ট করো
+              </button>
             </div>
           `).join("");
       }
 
       saveScore(score);
       showScreen("screenResult");
+    }
+
+    function reportQuestion(idx) {
+      const item = lastReviewItems[idx];
+      if (!item) return;
+
+      const note = prompt("কী ভুল মনে হয়েছে? (সংক্ষেপে লিখতে পারো, বা ফাঁকা রেখে OK দাও):", "উত্তরে ভুল আছে");
+      if (note === null) return;
+
+      const p = getProfile();
+      const payload = {
+        action: "report",
+        student_id: p ? p.id : "GUEST",
+        subject: selectedSubject,
+        question: item.q,
+        correct_answer: item.correctText,
+        note: note.trim() || "উত্তরে ভুল আছে"
+      };
+
+      fetch(API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).then(() => {
+        alert("ধন্যবাদ! তোমার রিপোর্টটি শিক্ষকের কাছে পাঠানো হয়েছে।");
+      }).catch(() => {
+        alert("ইন্টারনেট সংযোগ চেক করো, রিপোর্ট পাঠানো যায়নি।");
+      });
     }
 
     // Ad Modal Logic
